@@ -25,5 +25,7 @@ wr('_headers',`/*
 /food.json
   Cache-Control: public, max-age=3600
 `);
+/* The gym buddy knows the same exercises and plans as the pages. */
+const sv=f=>readFileSync(new URL('./server/'+f,import.meta.url),'utf8'),GD=`globalThis.GymData=(()=>{${d}\nreturn{EX,SPLIT,EXTRA,DB}})();Know.addEx(GymData.EX);`;
 /* one file for the server, the same code wrangler would bundle */
-writeFileSync(new URL('worker.js',D),rd('core.js')+'\n'+readFileSync(new URL('./server/worker.js',import.meta.url),'utf8').replace("import '../public/core.js';",''));
+writeFileSync(new URL('worker.js',D),rd('core.js')+'\n'+rd('know.js')+'\n'+GD+'\n'+sv('buddy.js')+'\n'+sv('worker.js').replace(/^import '.*';$/gm,''));

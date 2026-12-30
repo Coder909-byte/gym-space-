@@ -1,4 +1,6 @@
 import '../public/core.js';
+import '../public/know.js';
+import './buddy.js';
 const {Core}=globalThis.Gym;
 const PH=new Set(['posts','gyms','ads','products','fixes']);
 /* One request, few trips. Everything asked for in the same moment goes to D1 as one batch, which counts as a
@@ -33,7 +35,7 @@ export class Pics{constructor(state){this.q=state.storage.sql;this.q.exec('CREAT
   const r=this.q.exec('SELECT t,b FROM pics WHERE id=?',id).toArray()[0];return r?new Response(r.b,{headers:{'content-type':r.t}}):new Response('Not found',{status:404})}}
 /* Pages many people open share their database reads for up to 20 seconds. Somebody who has just written something skips that,
    so they always see their own change. */
-const POOL=new Map,READS=new Set(['me','ad','myGroup','begin','inbox','notes','training','foodlog','orders','partners','myPartner','insight','program','settings','myAds','clients','pays']);
+const POOL=new Map,READS=new Set(['me','ad','myGroup','begin','inbox','notes','training','foodlog','orders','partners','myPartner','learn','insight','program','settings','myAds','clients','pays']);
 /* What a visitor without an account sees can be up to 20 seconds old. */
 const FULL='More people came today than our free server allows. Everything is safe, and it opens again at 5:30 in the morning.';
 const PUB=new Set(['feed','board','gyms','gym','coaches','coach','news','challenges','questions','progs','prog','thread','places','shop','product','member','videos','issues']),seen=new Map;
@@ -111,8 +113,10 @@ const hmac=async(k,s)=>hex(await crypto.subtle.sign('HMAC',await crypto.subtle.i
 const paid=async(db,env,id)=>{const S=store(db,env),r=await Core(S,{card:true}).settle(id,'razorpay');await S.flush();seen.clear();await tell(db,[...S.told]);return r};
 /* Every five minutes: training reminders that are due, then the Sunday email, a batch at a time. */
 async function rounds(env,at){const db=env.DB,d=new Date(at),slot=d.getUTCHours()*2+Math.floor(d.getUTCMinutes()/30),day=d.toISOString().slice(0,10);
- const due=(await db.prepare('SELECT id,ep,tz,days FROM push WHERE slot=? AND last<>? LIMIT 40').bind(slot,day).all()).results;
+ const due=(await db.prepare('SELECT id,ep,tz,days FROM push WHERE slot=? AND last<>? AND NOT EXISTS(SELECT 1 FROM docs WHERE c=\'budset\' AND id=push.uid AND k<>\'\') LIMIT 40').bind(slot,day).all()).results;
  if(due.length){await db.batch(due.map(r=>db.prepare('UPDATE push SET last=? WHERE id=?').bind(day,r.id)));await push(db,due.filter(r=>r.days.includes(String(new Date(at+r.tz*6e4).getUTCDay()))))}
+ /* the gym buddy's own message takes the place of the plain reminder, so nobody gets two */
+ if(await Buddy.due(env,db,store,Core,push,at))return true;
  if(!canMail(env)||due.length)return due.length==40;
  const cap=Math.max(1,(+env.MAIL_DAILY||100)-20),used=(await conf(db,'mailed'))||{};let n=used.day==day?used.n:0;if(n>=cap)return;const v=await vapid(db,env.SITE_URL),from=env.SITE_URL||v?.origin;if(!from)return;
  const subs=(await db.prepare("SELECT j FROM docs WHERE c='subs'").all()).results.map(x=>JSON.parse(x.j)),S=store(db,env);
@@ -158,11 +162,13 @@ export default{
    const key=!uid&&PUB.has(what)&&what+raw,hit=key&&seen.get(key);if(hit&&hit.t>Date.now()-2e4)return out({ok:hit.r});
    if(what=='site')return out({ok:await site()});
    if(what=='wantGym'){const t=String(a.text||'').trim().slice(0,200);let ai=null;if(t&&await limit(db,'want:'+ip,300,3600)&&await limit(db,'want:'+new Date().toISOString().slice(0,10),2000,2*86400))ai=await think(env,WANT,`<text>${t.replace(/[<>]/g,' ')}</text>\nJSON:`,120);return out({ok:Gym.want(t,ai&&typeof ai=='object'?ai:null)})}
+   if(Buddy.OURS.has(what)){if(!uid)return bad('buddy',401,'join');return out({ok:await Buddy.act(env,db,S,core,uid,what,a,limit)})}
+   if(what=='helpAsk'){const t=String(a.text||'').trim().slice(0,400);if(!t)return bad('Write your question first',400,'input','text');return out({ok:await Buddy.help(env,db,t,()=>limit(db,'help:'+(uid||ip)+':'+new Date().toISOString().slice(0,10),uid?Buddy.CAP.helper:Buddy.CAP.visitor,2*86400))})}
    if(what=='gymPic'){const g=canPics(env)&&(await S.get('gyms',String(a.id||''))||await find(String(a.id||'')));const r=g&&!g.photo?await googlePic(env,db,S,g,ip):null;await S.flush();return out({ok:r})}
    if(what=='pushOn'){if(!uid)return bad('community',401,'join');if(!await limit(db,'push:'+uid,40,3600))return bad('Too many tries. Wait an hour.',429,'slow');const ep=String(a.ep||'');if(ep.length>1000||!PUSHERS.test(ep))return bad('This browser can’t get notifications from us');await vapid(db,url.origin);const slot=a.slot===null?-1:Math.max(-1,Math.min(47,Math.floor(+a.slot)||0)),tz=Math.max(-720,Math.min(840,Math.round(+a.tz)||0)),days=[...new Set(String(a.days||'').match(/[0-6]/g)||[])].join('');await db.prepare('INSERT INTO push(id,uid,ep,slot,tz,days,msgs,last) VALUES(?1,?2,?3,?4,?5,?6,?7,\'\') ON CONFLICT(id) DO UPDATE SET uid=?2,slot=?4,tz=?5,days=?6,msgs=?7').bind(await sha(ep),uid,ep,slot,tz,days,a.msgs?1:0).run();return out({ok:true})}
    if(what=='pushOff'){await db.prepare('DELETE FROM push WHERE id=?').bind(await sha(String(a.ep||''))).run();return out({ok:true})}
    if(what=='pushTest'){if(!uid)return bad('community',401,'join');if(!await limit(db,'pt:'+uid,6,3600))return bad('That’s enough tests for an hour.',429,'slow');const r=(await db.prepare('SELECT id,ep FROM push WHERE id=? AND uid=?').bind(await sha(String(a.ep||'')),uid).all()).results;return out({ok:await push(db,r)})}
-   if(what=='pushed'){if(!uid)return out({ok:null});const n=(await S.all('notes',uid)).filter(x=>!x.read&&x.t>Date.now()-3e5).sort((x,y)=>y.t-x.t)[0];return out({ok:n?{title:n.text,body:'',href:n.href}:await core.call(uid,'today')})}
+   if(what=='pushed'){if(!uid)return out({ok:null});const n=(await S.all('notes',uid)).filter(x=>!x.read&&x.t>Date.now()-3e5).sort((x,y)=>y.t-x.t)[0];return out({ok:n?{title:n.text,body:n.body||'',href:n.href}:await core.call(uid,'today')})}
    if(what=='cardStart'||what=='cardDone'){if(!uid)return bad('shop',401,'join');if(!canCard(env))return bad('Card payments aren’t switched on yet');const p=await core.call(uid,'pay',{id:String(a.id||'')});if(p.status=='paid')return bad('That’s already paid');
     if(what=='cardStart'){if(!await limit(db,'card:'+uid,20,3600))return bad('Too many tries. Wait an hour.',429,'slow');let o=p.rzp;if(!o){const r=await fetch('https://api.razorpay.com/v1/orders',{method:'POST',headers:{authorization:'Basic '+btoa(env.RAZORPAY_KEY_ID+':'+env.RAZORPAY_KEY_SECRET),'content-type':'application/json'},body:JSON.stringify({amount:p.amount*100,currency:'INR',receipt:p.id})});if(!r.ok){console.error('razorpay',r.status);return bad('The payment page didn’t open. Try again in a minute.',502,'server')}o=(await r.json()).id;const{upi,payee,...x}=p;await S.put('pays',p.id,{...x,rzp:o},uid);await S.flush()}return out({ok:{key:env.RAZORPAY_KEY_ID,order:o,amount:p.amount*100,label:p.label}})}
     if(!p.rzp||!same(await hmac(env.RAZORPAY_KEY_SECRET,p.rzp+'|'+String(a.payment||'')),String(a.signature||'')))return bad('We couldn’t confirm that payment. If money left your account, it will show here soon.',400,'input');return out({ok:await paid(db,env,p.id)})}

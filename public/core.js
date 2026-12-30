@@ -3,7 +3,7 @@
 (function(root){
 const DAY=864e5;
 /* What each feature needs. 'open' = anyone, 'free' = a free account, 'plus' = a paid plan. Change a word here to move a lock. */
-const ACCESS={browse:'open',review:'free',community:'free',lifts:'free',log:'free',plan:'free',food:'free',partner:'free',coach:'free',message:'free',shop:'free',group:'free',gymedit:'free',advertise:'free',insight:'plus',program:'plus',noads:'plus'};
+const ACCESS={browse:'open',review:'free',community:'free',lifts:'free',log:'free',plan:'free',food:'free',partner:'free',coach:'free',message:'free',shop:'free',group:'free',gymedit:'free',advertise:'free',insight:'plus',program:'plus',buddy:'plus',noads:'plus'};
 /* The Pro plan. Sample prices: change them here. */
 const PRO={month:99};
 const TOPICS=['Training','Form','Food','Starting out','Aches and injuries','Gym life','Gear'];
@@ -13,6 +13,8 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 /* YouTube videos for the exercise guides. The team can change them from the team desk. */
 const VIDS={'Squat':'Yw3s1JTExkU','Deadlift':'wYREQkVtvEc','Overhead press':'wuFsq9tOsfs','Lat pulldown':'SALxEARiMkw','Pull-up':'sIvJTfGxdFo'};
 const SIZE=30,MIN=5,IST=198e5;
+/* How many lessons each free course has. The lessons are in courses.js. */
+const LESSONS={first:6,gym:5,food:6,lifts:6,fat:5,stuck:5};
 /* Group programs. Each session lists [exercise, sets, fewest reps, most reps]. The team can add more from the team desk. */
 const FB=[['Full body A',[['Goblet squat',3,10,12],['Push-up',3,8,12],['Lat pulldown',3,10,12],['Plank',3,30,45]]],['Full body B',[['Dumbbell Romanian deadlift',3,10,12],['Dumbbell shoulder press',3,8,12],['Seated cable row',3,10,12],['Dead bug',3,8,12]]],['Full body C',[['Lunge',3,10,12],['Dumbbell press',3,8,12],['Dumbbell row',3,10,12],['Farmer’s carry',3,30,40]]]];
 const PROGS=[
@@ -102,12 +104,15 @@ function Core(S,opt={}){
   if('gym'in a){if(a.gym){const g=await gymAt(a.gym);if(!g)fail('input','Pick a gym from the list');await keep(g)}n.gym=a.gym}
   await S.put('users',u.id,n,n.gym);return n},
  async member(u,{id:i}){const m=await user(i);if(!m)fail('gone','That member has left');const mine=u&&u.id==i,sh=m.show||{};const lifts=(mine||sh.lifts)?(await S.all('lifts')).filter(l=>l.uid==i&&l.status!='removed'):null;
-  return{...pub(m),about:m.about||'',lifts,workouts:(mine||sh.workouts)?(await S.all('workouts',i)).sort((a,b)=>b.t-a.t).slice(0,10):null,weight:(mine||sh.weight)?(await S.all('weights',i)).sort((a,b)=>b.t-a.t)[0]?.kg??null:null,posts:(await S.all('posts')).filter(p=>p.by==i).length,blocked:blockedBy(u).has(i)}},
+  return{...pub(m),about:m.about||'',done:(await S.get('learn',i))?.full||[],lifts,workouts:(mine||sh.workouts)?(await S.all('workouts',i)).sort((a,b)=>b.t-a.t).slice(0,10):null,weight:(mine||sh.weight)?(await S.all('weights',i)).sort((a,b)=>b.t-a.t)[0]?.kg??null:null,posts:(await S.all('posts')).filter(p=>p.by==i).length,blocked:blockedBy(u).has(i)}},
  async block(u,{id:i}){need(u,'community');if(i==u.id)fail('input','You can’t block yourself');const b=blockedBy(u);b.has(i)?b.delete(i):b.add(i);const n={...await user(u.id),blocked:[...b]};await S.put('users',u.id,n,n.gym);return b.has(i)},
- async exportData(u){need(u,'community');const o={profile:await user(u.id)};for(const c of['workouts','weights','foodlog','orders','pays','supmsgs'])o[c]=await S.all(c,u.id);for(const[c,f]of[['posts','by'],['comments','by'],['gposts','by'],['gmem','uid'],['reviews','uid'],['lifts','uid']])o[c]=(await S.all(c)).filter(x=>x[f]==u.id);o.plan=await S.get('plans',u.id);return o},
- async deleteAccount(u){need(u,'community');for(const c of['workouts','weights','foodlog','orders','notes','supmsgs'])for(const d of await S.all(c,u.id))await S.del(c,d.id);
+ async exportData(u){need(u,'community');const o={profile:await user(u.id)};for(const c of['workouts','weights','foodlog','orders','pays','supmsgs','budmsgs'])o[c]=await S.all(c,u.id);for(const[c,f]of[['posts','by'],['comments','by'],['gposts','by'],['gmem','uid'],['reviews','uid'],['lifts','uid']])o[c]=(await S.all(c)).filter(x=>x[f]==u.id);o.plan=await S.get('plans',u.id);o.courses=await S.get('learn',u.id);o.buddy=await S.get('budset',u.id);return o},
+ async deleteAccount(u){need(u,'community');for(const c of['workouts','weights','foodlog','orders','notes','supmsgs','budmsgs'])for(const d of await S.all(c,u.id))await S.del(c,d.id);
   for(const[c,f]of[['posts','by'],['comments','by'],['reviews','uid'],['lifts','uid'],['likes','uid'],['cvotes','uid'],['gmem','uid'],['gposts','by'],['joins','uid'],['links','from'],['links','to'],['ads','by']])for(const d of await S.all(c))if(d[f]==u.id)await S.del(c,d.id);
-  for(const c of['plans','partners','coaches','carts'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
+  for(const c of['plans','partners','coaches','carts','learn','budset'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
+ /* free courses: which lessons somebody has finished. A finished course shows on their profile. */
+ async learn(u){return u?(await S.get('learn',u.id))?.done||{}:{}},
+ async lesson(u,{c,n}){need(u,'community');if(!Object.hasOwn(LESSONS,c))fail('gone','That course isn’t here any more');n=num(n,0,LESSONS[c]-1,'That lesson isn’t here any more');const o=await S.get('learn',u.id)||{id:u.id,done:{},full:[]},l=[...new Set([...(o.done[c]||[]),n])],full=l.length>=LESSONS[c]&&!o.full.includes(c);await S.put('learn',u.id,{...o,done:{...o.done,[c]:l},full:full?[...o.full,c]:o.full});return{done:l,full}},
  async notes(u){need(u,'community');const all=(await S.all('notes',u.id)).sort((a,b)=>b.t-a.t),n=all.slice(0,40),old=all.slice(40,140);for(const x of n)if(!x.read)await S.put('notes',x.id,{...x,read:1},u.id);/* keep the newest 40, so the list never grows */for(const x of old)await S.del('notes',x.id);return n},
 
  /* ---- community ---- */
@@ -311,7 +316,7 @@ function Core(S,opt={}){
   if(p.kind=='pro'){const from=Math.max(now(),u.plusUntil||0);await S.put('users',u.id,{...u,plus:p.plan,plusUntil:from+30*DAY},u.gym);await note(u.id,'Your payment arrived. Pro is on.','insight')}
   else if(p.kind=='order'){const o=await S.get('orders',p.ref);if(o)await S.put('orders',o.id,{...o,paid:now(),status:o.status=='Requested'?'Confirmed':o.status},o.uid);await note(u.id,'Your payment arrived. We’ll tell you when your order is sent.','bag')}
   else{const x=await S.get('ads',p.ref);if(x)await S.put('ads',x.id,{...x,paid:true});await note(u.id,'Your payment arrived. Your ad is running.','advertise')}return n};
- const OPEN=new Set(['site','videos','issues','pay','pays','me','member','feed','thread','board','challenges','gyms','gym','training','places','foodlog','partners','myPartner','coaches','coach','shop','product','orders','ad','adEvent','news','subscribe','confirmSub','unsubscribe','support','supportSend','supportGuest']);
+ const OPEN=new Set(['site','videos','issues','pay','pays','me','member','learn','feed','thread','board','challenges','gyms','gym','training','places','foodlog','partners','myPartner','coaches','coach','shop','product','orders','ad','adEvent','news','subscribe','confirmSub','unsubscribe','support','supportSend','supportGuest']);
  return{async call(uid,name,args={}){if(!Object.hasOwn(A,name)||name=='createUser')fail('input','Unknown action');const u=uid?await user(uid):null;if(u?.plusUntil&&u.plusUntil<now()){delete u.plus;delete u.plusUntil}if(u?.suspended&&!OPEN.has(name))fail('denied','This account is suspended');return A[name](u,args||{})},createUser:a=>A.createUser(null,a),settle,flag};
 }
 const ADS={feed:{n:'Community feed',cpm:120},gyms:{n:'Gym finder',cpm:180},food:{n:'Food pages',cpm:120},shop:{n:'Shop',cpm:150},news:{n:'News and newsletter',cpm:150}};
@@ -337,5 +342,6 @@ const COMMON=new Set('gym gyms gymnasium fitness fit club centre center the and 
 const words=s=>[...new Set(String(s??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’`.]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean))];
 const sameGym=(a,b,place='')=>{const p=new Set(words(place)),A=words(a),B=words(b),k=l=>l.filter(x=>!COMMON.has(x)&&!p.has(x)),x=k(A),y=k(B);if(!x.length||!y.length)return A.filter(w=>!p.has(w)).sort().join()==B.filter(w=>!p.has(w)).sort().join();const n=x.filter(w=>y.includes(w)).length;return n>0&&n>=Math.max(x.length,y.length)/2};
 const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
-root.Gym={DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
+const COURSE={first:'Your first two weeks in the gym',gym:'Pick a gym without overpaying',food:'Eat for your goal on Indian food',lifts:'Learn the main lifts',fat:'Lose fat, keep muscle',stuck:'Stuck? Get past a plateau'};
+root.Gym={LESSONS,COURSE,DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
 })(globalThis);
