@@ -1,8 +1,10 @@
 /* Makes the live site in dist/: switches the mode, and leaves every sample person, gym and review out of the files. */
 import{cpSync,rmSync,readFileSync,writeFileSync,mkdirSync}from'node:fs';
 const D=new URL('./dist/',import.meta.url),P=new URL('./public/',import.meta.url),rd=f=>readFileSync(new URL(f,P),'utf8'),wr=(f,s)=>writeFileSync(new URL('public/'+f,D),s);
+/* Change this when the site gets its own address: link previews need the full one. */
+const SITE='https://gym-community.jivesh-nazar.workers.dev';
 rmSync(D,{recursive:true,force:true});mkdirSync(D);cpSync(P,new URL('public/',D),{recursive:true});
-let h=rd('index.html').replace('name="gym-mode" content="preview"','name="gym-mode" content="live"').replace(/<meta name="claude:search"[^>]*>\n?/,'<meta name="description" content="A free community for people who train in India. Log workouts, join a group of 30, compare gym prices and ask lifters for advice.">\n<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icon-apple.png">\n');
+let h=rd('index.html').replace('name="gym-mode" content="preview"','name="gym-mode" content="live"').replace(/<meta name="claude:search"[^>]*>\n?/,`<meta name="description" content="A free community for people who train in India. Log workouts, join a group of 30, compare gym prices and ask lifters for advice.">\n<meta property="og:type" content="website">\n<meta property="og:title" content="Lift with your people">\n<meta property="og:description" content="A free community for people who train in India. Join a group of 30, get a plan and see what gyms really cost.">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/img/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Lift with your people. Free for everyone who trains in India.">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icon-apple.png">\n`);
 if(!h.includes('content="live"')||h.includes('claude:'))throw Error('index.html changed, fix build.mjs');wr('index.html',h);
 const d=rd('data.js').replace(/\/\*SAMPLE\*\/[\s\S]*?\/\*END SAMPLE\*\//,'');if(/SAMPLE|example\.com/.test(d))throw Error('Sample content left in data.js');wr('data.js',d);
 wr('app.webmanifest',JSON.stringify({name:'Gym community',short_name:'Gym',start_url:'./',display:'standalone',background_color:'#121212',theme_color:'#1f1f1f',id:'/',scope:'/',description:'Log workouts, train with a group of 30 and find a gym.',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-mask.png',sizes:'512x512',type:'image/png',purpose:'maskable'}],shortcuts:[['Log a workout','training'],['My group','programs'],['Rep counter','camera'],['Find a gym','gyms']].map(([name,h])=>({name,url:'./#'+h,icons:[{src:'icon-192.png',sizes:'192x192'}]}))}));
@@ -19,6 +21,8 @@ wr('_headers',`/*
 /lib/*
   Cache-Control: public, max-age=604800
 /gyms/*
+  Cache-Control: public, max-age=3600
+/food.json
   Cache-Control: public, max-age=3600
 `);
 /* one file for the server, the same code wrangler would bundle */

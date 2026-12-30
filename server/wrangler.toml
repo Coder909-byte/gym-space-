@@ -20,6 +20,12 @@ binding = "AI"
 [[durable_objects.bindings]]
 name = "CLOCK"
 class_name = "Clock"
+[[durable_objects.bindings]]
+name = "PICS"
+class_name = "Pics"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Clock"]
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Pics"]

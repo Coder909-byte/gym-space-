@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import '../public/core.js';
 const {Core,Mem,DAY}=globalThis.Gym;
+const G=globalThis.Gym;
 const setup=async()=>{let T=1.8e12;const S=Mem(),C=Core(S,{now:()=>T,rand:()=>0});const mk=async(name,x={})=>{const u=await C.createUser({name,email:name+'@example.com',city:'Pune',adult:true,sex:'Women',...x});if(x.roles){u.roles=x.roles;await S.put('users',u.id,u,u.gym)}return u.id};
  await S.put('gyms','g',{id:'g',name:'G',fee:1000,join:2000,day:100,busy:[0,0,0,0,0,0],lat:18.5,lng:73.8,status:'on'});return{S,C,mk,tick:d=>T+=d,now:()=>T}};
 const no=(p,code)=>assert.rejects(p,e=>e.code==code);
@@ -54,3 +55,10 @@ test('gym finder: reads budgets by rule, never from the AI alone, and keeps unkn
  const G=[{id:1,km:3,cost:1200,has:[]},{id:2,km:1,cost:null,has:[]},{id:3,km:2,cost:2500,has:[]},{id:4,km:4,cost:900,has:['ac']}],r=pickGyms(G,{budget:1500,needs:[]});assert.deepEqual([r.fit.map(g=>g.id),r.ask.map(g=>g.id),r.over],[[1,4],[2],1]);
  const n=pickGyms(G,{budget:1500,needs:['ac']});assert.deepEqual([n.fit.map(g=>g.id),n.ask.map(g=>g.id)],[[4],[2,1]]);assert.deepEqual(pickGyms(G,{budget:null,needs:[]}).fit[0].id,2);
  assert.ok(sameGym('Gold’s Gym','Golds Gym Model Town','Model Town Ludhiana'));assert.ok(sameGym('Anytime Fitness','Anytime Fitness - Sector 62','Sector 62 Noida'));assert.ok(!sameGym('Iron Temple Gym','Power House Gym'));assert.ok(!sameGym('The Gym','Golds Gym'));assert.ok(!sameGym('Royal Fitness Club','Royal Punjab Sweets and Bakery'))});
+
+test('new members: city can wait, the start page tracks three steps, invites open the same group, the fullest waiting group leads',async()=>{const S=G.Mem(),C=G.Core(S);const mk=async n=>(await C.createUser({name:n,email:n+'@example.com',adult:true})).id,a=await mk('asha'),b=await mk('bala');assert.equal((await C.call(a,'me')).city,'');
+ assert.deepEqual(await C.call(a,'begin'),{group:false,plan:false,hello:false});await C.call(a,'post',{text:'Hi, I train in Pune',type:'Hello'});const g=await C.call(a,'joinGroup',{prog:'sbd',ok:true});assert.deepEqual(await C.call(a,'begin'),{group:true,plan:false,hello:true});
+ const x=await C.call(b,'group',{id:g});assert.equal(x.in,false);assert.equal(x.open,true);const L=await C.call(b,'progs');assert.equal(L[0].id,'sbd');assert.equal(L[0].first,1);assert.equal(L.length,G.PROGS.length)});
+
+test('cheapest gym: known fees by price, unknown ones apart',()=>{assert.equal(G.want('cheapest gym in Indore').cheap,true);assert.equal(G.want('sasta gym near me').cheap,true);assert.equal(G.want('closest gym under 1500').cheap,undefined);
+ const r=G.pickGyms([{km:1,cost:900,has:[]},{km:5,cost:500,has:[]},{km:.2,cost:null,has:[]}],{cheap:true,needs:[]});assert.deepEqual([r.fit.map(g=>g.cost),r.ask.length],[[500,900],1])});

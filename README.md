@@ -17,6 +17,11 @@
 - Workers AI checks new public posts and gym reviews for adverts, threats and private details, and guesses a dish's calories. It only raises a report or fills in an estimate. The free allowance is 10,000 units a day; one check uses about one.
 - The rep counter (`public/cam.js`) runs on the phone. Nothing is sent.
 
+- Photos live in their own free store (`Pics`, a Durable Object), up to 4.7 GB, about 150 KB each. The team desk shows how full it is.
+- `/api/many` answers up to 16 reads in one request, because the free plan allows 100,000 requests a day. A new read call goes in `READ` in `app.js`, and in `PUB` or `READS` in `worker.js`.
+- Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
+- Pro is sold by the month only.
+
 ## Waiting for an account
 Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.
 - Emails (password links, sign-up confirmation, Sunday email): `RESEND_KEY` and `MAIL_FROM`. Optional: `MAIL_DAILY`, the provider's daily limit (100 if left out), and `SITE_URL`.
@@ -30,6 +35,9 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 
 ## Listed prices
 `tools/prices.json` holds prices read from gyms' own websites, each with the page and the date. `tools/prices.py` writes them into `public/gyms/`; run it after `gyms.py` too. Add a price only for the branch it was published for, never an estimate, and not from sites whose terms forbid reuse (cult.fit, goldsgym.in and fitnessfirst.net.in do). A fee from a member replaces the listed price. After 90 days the site says the price may be old.
+
+## Healthy places
+`public/food.json` lists places whose own name or map category says salad, healthy or similar, from Overture Maps, made by `tools/food.py`. Nobody has checked their food. Google Maps, Zomato and Swiggy open as links; nothing is copied from them.
 
 ## Find my gym
 `#finder`: the visitor writes what they want in any language. Workers AI turns the sentence into a budget, a place and must-haves; rules in `Gym.want` check it and take over when the AI is off. `Gym.pickGyms` then sorts by distance. Only a gym whose fee a member has told us can "fit" a budget; the rest are listed apart as "fee not known yet". The visitor's location stays in the browser.
