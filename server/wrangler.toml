@@ -7,8 +7,12 @@ command = "node ../build.mjs"
 [assets]
 directory = "../dist/public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/photo/*"]
+run_worker_first = ["/api/*", "/photo/*", "/app.webmanifest"]
 [[d1_databases]]
 binding = "DB"
 database_name = "gym"
 database_id = "32effc38-a4cf-49c4-9b0e-208057d541bf"
+[ai]
+binding = "AI"
+[triggers]
+crons = ["*/5 * * * *"]
