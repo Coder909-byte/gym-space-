@@ -3,7 +3,7 @@
 - `public/` the site. Name, logo and contact email: `BRAND` at the top of `data.js`. What is locked: `ACCESS` at the top of `core.js` ('open', 'free' or 'plus'). Ad prices: `ADS`, Pro price: `PRO`, advice topics: `TOPICS`, group programs: `PROGS`, all in `core.js`. Colours for light and dark: the variables at the top of `style.css`.
 - `server/` the live version: a Cloudflare Worker with a D1 database. The same rules in `core.js` run in the browser preview and on the server.
 - `build.mjs` makes `dist/`, the live site: it switches the mode to live and leaves all sample people, gyms and reviews out.
-- `test/` checks. `node --test test/core.test.mjs test/cam.test.mjs test/worker.test.mjs`. `server.test.mjs` needs `wrangler dev --port 8799` running in `server/`.
+- `test/` checks. `node --test test/core.test.mjs test/cam.test.mjs test/worker.test.mjs test/buddy.test.mjs`. `server.test.mjs` needs `wrangler dev --port 8799` running in `server/`.
 
 ## Putting it online
 1. Create a D1 database, put its id in `server/wrangler.toml`, run `server/schema.sql` on it.
@@ -19,8 +19,17 @@
 
 - Photos live in their own free store (`Pics`, a Durable Object), up to 4.7 GB, about 150 KB each. The team desk shows how full it is.
 - `/api/many` answers up to 16 reads in one request, because the free plan allows 100,000 requests a day. A new read call goes in `READ` in `app.js`, and in `PUB` or `READS` in `worker.js`.
+- Meal photos: `mealPhoto` in `worker.js` sends a small photo to a vision model and returns foods for the member to correct. The photo isn't kept. Measured cost is 4 to 8 units each, capped at 10 a day per member and 300 a day for the site.
+- Stuck lifts, reps and fair weeks are worked out by `Gym.plateau`, `Gym.repsOf` and `Gym.onPlan` in `core.js`, with no AI.
 - Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
 - Pro is sold by the month only.
+
+## Helper, gym buddy and courses
+- `public/know.js` holds the notes both AIs answer from, with a source on every health note, plus the emergency rules that answer without AI. Add or correct a note there; the AI follows it.
+- `#help` is the free helper. `#buddy` is the Pro coach (`ACCESS.buddy`): it reads the member's own plan, log, weight and food. Team accounts can use it without Pro. Both are in `server/buddy.js`; the limits are in `CAP` there.
+- Measured in December 2026: about 18 units for a buddy answer and 10 for a helper answer. `CAP` stops both at 7,000 units a day so photos and post checks still work; after that the notes answer without AI. Going past 10,000 units a day needs Cloudflare's paid plan ($5 a month, then $0.011 per 1,000 units); raise `CAP.all` then.
+- The buddy's daily message is made by rules from the member's plan, with no AI cost. `Clock` sends it. It replaces the plain training reminder.
+- `public/courses.js` holds the six free courses. `test/buddy.test.mjs` checks all of this.
 
 ## Waiting for an account
 Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.

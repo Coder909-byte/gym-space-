@@ -62,3 +62,9 @@ test('new members: city can wait, the start page tracks three steps, invites ope
 
 test('cheapest gym: known fees by price, unknown ones apart',()=>{assert.equal(G.want('cheapest gym in Indore').cheap,true);assert.equal(G.want('sasta gym near me').cheap,true);assert.equal(G.want('closest gym under 1500').cheap,undefined);
  const r=G.pickGyms([{km:1,cost:900,has:[]},{km:5,cost:500,has:[]},{km:.2,cost:null,has:[]}],{cheap:true,needs:[]});assert.deepEqual([r.fit.map(g=>g.cost),r.ask.length],[[500,900],1])});
+test('plateau compares with the best so far, and a small recovery does not hide it',()=>{const G=globalThis.Gym,D=864e5,n=Date.UTC(2026,11,30,12),w=(k,kg,r=5)=>({t:n-k*7*D,sets:[0,1,2].map(()=>({n:'Squat',kg,r}))});
+ const s=G.plateau([w(8,90),w(7,95),w(6,100),w(5,95),w(4,96),w(3,97),w(2,98),w(1,99)],[],{days:3,w:70,tw:70},n);assert.equal(s[0].n,'Squat');assert.equal(s[0].weeks,6);assert.equal(s[0].tries.length,3);
+ assert.deepEqual(G.plateau([w(4,90),w(3,95),w(2,100),w(1,105)],[],null,n),[]);
+ const b=G.plateau([],[{t:n-2*D,kg:80},{t:n-25*D,kg:80}],{days:3,w:82,tw:75,t:n-60*D},n);assert.equal(b[0].n,'Body weight')});
+test('one bad week costs one week, and a marked week costs none',()=>{const G=globalThis.Gym,D=864e5,n=Date.UTC(2026,11,30,12),w=k=>({t:n-k*7*D,sets:[]}),l=[w(5),w(4),w(2),w(1)];assert.deepEqual(G.onPlan(l,1,[],n),{on:4,of:5});assert.deepEqual(G.onPlan(l,1,[{w:G.weekNo(n-21*D)}],n),{on:4,of:4});assert.deepEqual(G.onPlan([],3,[],n),{on:0,of:0})});
+test('reads foods from a photo answer even when its quotes are broken',()=>{const G=globalThis.Gym,l=G.mealItems('```json\n{"items":[{"n":"roti","q":"2 pieces","kcal":240,"p":6},{"n":"cabbage","q":"1 bowl","kcal":15,"p":"0.5},{"n":"x","q":"","kcal":99999,"p":1}]}');assert.deepEqual(l,[{n:'Roti',q:'2 pieces',kcal:240,p:6},{n:'Cabbage',q:'1 bowl',kcal:15,p:1}]);assert.deepEqual(G.mealItems('{"items":[]}'),[]);assert.deepEqual(G.mealItems(null),[])});

@@ -29,7 +29,7 @@ const COACH=`You are the member's gym buddy: a personal coach and training partn
 Answer every question, however odd, basic or embarrassing, plainly and without shaming. If it has nothing to do with training, food, body or mind, still help in a line or two when that's safe.
 Use the member's own numbers below when they matter, and name them ("your bench is 60 kg for 8"). Never make up a workout, weight or meal they didn't log. If one missing fact would change the answer, give your best answer and ask for that one thing at the end.
 Food logs are often incomplete, so treat them as a floor. If their weight isn't falling, they're eating about what they burn, whatever the log says: ask about oil, drinks, snacks and days not logged. Never say that eating too little stops fat loss or that a slow metabolism is the reason.
-When they ask what to do today, use "Next session" below. When they ask for a change to their plan, say exactly what to change.
+When they ask what to do today, use "Next session" below. Don't bring it up otherwise. When they ask for a change to their plan, say exactly what to change.
 You can't see videos, contact anyone or change anything on the site, so never say you did. Reminders are set with the Reminders button on this page.
 ${TONGUE}
 ${STYLE}
@@ -63,6 +63,8 @@ const avg=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
 const food=(L,now,tz)=>{const by={};for(const f of L)if(now-f.t<7*DAY){const d=Math.floor((f.t+tz*6e4)/DAY);(by[d]??={k:0,p:0});by[d].k+=f.kcal*f.q;by[d].p+=f.p*f.q}const v=Object.values(by);return v.length?{days:v.length,k:Math.round(avg(v.map(x=>x.k))),p:Math.round(avg(v.map(x=>x.p)))}:null};
 /* the same daily target as the Eat page */
 const aim=T=>{const w=T.plan?.w||T.weights.at(-1)?.kg||70;return{k:Math.max(1500,Math.round((w*31+({muscle:250,strong:150,lean:-400}[T.plan?.goal]||0))/50)*50),p:Math.round(w*1.6/5)*5}};
+/* a week the member marked as ill, away or a planned rest */
+const off=(u,now)=>(u.breaks||[]).find(b=>b.w==Gym.weekNo(now));
 const about=(u,T,F,set,now)=>{const W=unit(u),tz=set?.tz??IST,at=new Date(now+tz*6e4),l=[],ws=T.workouts,p=T.plan,kg=T.weights.at(-1)?.kg??p?.w;
  l.push(`Now: ${Gym.DAYS[at.getUTCDay()]}, ${String(at.getUTCHours()).padStart(2,'0')}:${String(at.getUTCMinutes()).padStart(2,'0')}`);
  l.push(`Member: ${u.name.split(' ')[0]}${u.sex=='Women'?', woman':u.sex=='Men'?', man':''}, trains for ${({new:'under 6 months',mid:'6 months to 2 years',old:'over 2 years'})[u.exp]||'an unknown time'}, uses ${u.unit||'kg'}`);
@@ -71,10 +73,10 @@ const about=(u,T,F,set,now)=>{const W=unit(u),tz=set?.tz??IST,at=new Date(now+tz
  l.push(ws.length?`Workouts: ${ws.length} logged, ${ws.filter(w=>now-w.t<28*DAY).length} in the last 4 weeks. Latest: ${ws.slice(-3).reverse().map(w=>{const g=Math.floor((now-w.t)/DAY),m={};for(const s of w.sets)if(!s.warm)(m[s.n]??=[]).push(s.kg>0?`${+s.kg}x${s.r}`:s.r);return`${g?g+' days ago':'today'}, ${w.name}: ${Object.entries(m).slice(0,6).map(([k,v])=>`${k} ${v.slice(0,4).join(' ')}`).join(', ')}${w.note?` (note: ${w.note.slice(0,80)})`:''}`}).join(' | ')} (weights in kg)`:'Workouts: none logged yet');
  const a=bests(ws,now-28*DAY,now+1),b=bests(ws,now-84*DAY,now-28*DAY),big=Object.entries(a).sort((x,y)=>Gym.LIFTS.includes(y[0])-Gym.LIFTS.includes(x[0])||y[1].v-x[1].v).slice(0,6);
  if(big.length)l.push(`Best sets in 4 weeks: ${big.map(([k,v])=>`${k} ${W(v.kg)} x ${v.r}${b[k]?` (estimated max ${v.v>=b[k].v?'+':''}${W(v.v-b[k].v)} against the 8 weeks before)`:''}`).join('; ')}`);
- try{const s=Gym.plateau?.(ws,T.weights);if(s?.length)l.push(`Stuck lifts: ${JSON.stringify(s).slice(0,400)}`)}catch{}
+ try{const s=Gym.plateau(ws,T.weights,p,now);if(s.length)l.push(`Stuck: ${s.slice(0,3).map(x=>`${x.n}, no new best for ${x.weeks} weeks. Try: ${x.tries.slice(0,2).join(' ')}`).join(' | ')}`)}catch{}
  if(kg){const w0=avg(T.weights.filter(w=>now-w.t<8*DAY).map(w=>w.kg)),w1=avg(T.weights.filter(w=>now-w.t>=21*DAY&&now-w.t<36*DAY).map(w=>w.kg));l.push(`Body weight: ${W(kg)}${w0&&w1?`, ${w0>=w1?'+':''}${W(w0-w1)} in about 4 weeks`:''}. Their daily target on [[eat]]: about ${aim(T).k} calories and ${aim(T).p} g protein.`)}
  const f=food(F,now,tz);l.push(f?`Food log, last 7 days: ${f.days} days logged, about ${f.k} calories and ${f.p} g protein a day`:'Food log: nothing in the last 7 days');
- if(u.city)l.push(`City: ${u.city}`);if(set?.mem?.length)l.push(`Remembered: ${set.mem.join('; ')}`);return l.join('\n').replace(/[<>]/g,' ')};
+ if(u.city)l.push(`City: ${u.city}`);if(off(u,now))l.push(`This week they marked: ${({ill:'ill',away:'away',rest:'a planned rest'})[off(u,now).why]}`);if(set?.mem?.length)l.push(`Remembered: ${set.mem.join('; ')}`);return l.join('\n').replace(/[<>]/g,' ')};
 /* ---- answers ---- */
 /* the reply's language is decided by rule: the model alone sometimes answers English in Hinglish */
 const HING=/\b(hai|hain|hu|hoon|kya|kaise|kyu|kyun|kitna|kitne|kitni|nahi|nahin|mera|meri|mere|mujhe|karu|karna|kare|karo|chahiye|raha|rahi|aur|bhai|yaar|kab|kaun|batao|ho|se|ka|ki|ke|ko)\b/gi;
@@ -140,7 +142,7 @@ async function due(env,db,store,Core,push,at){const d=new Date(at),slot=d.getUTC
  const l=(await db.prepare("SELECT id,j FROM docs WHERE c='budset' AND k=? AND json_extract(j,'$.last')<>? LIMIT 10").bind('s'+slot,day).all()).results;if(!l.length)return false;
  const S=store(db,env),core=Core(S);
  const sent=await Promise.all(l.map(async r=>{const set=JSON.parse(r.j),u=await core.call(r.id,'me');if(!open(u)){await S.put('budset',r.id,{...set,on:0},'');return null}
-  await S.put('budset',r.id,{...set,last:day},'s'+slot);if(!set.days.includes(String(new Date(at+set.tz*6e4).getUTCDay())))return null;
+  await S.put('budset',r.id,{...set,last:day},'s'+slot);if(!set.days.includes(String(new Date(at+set.tz*6e4).getUTCDay()))||off(u,at))return null;
   const[T,L]=await Promise.all([core.call(r.id,'training'),core.call(r.id,'foodlog')]),m=morning(u,T,L,set,at),i=r.id+'_'+at.toString(36)+rid().slice(0,4);
   await S.put('budmsgs',i,{id:i,r:'b',x:m.title+'. '+m.text,t:at,go:m.go||['training']},r.id);await S.put('notes',i,{id:i,to:r.id,text:m.title,body:m.text.slice(0,300),href:'buddy',t:Date.now(),read:0},r.id);return r.id}));
  await S.flush();const ids=sent.filter(Boolean);if(ids.length)await push(db,(await db.prepare(`SELECT id,ep FROM push WHERE uid IN (${ids.map(()=>'?')}) LIMIT 40`).bind(...ids).all()).results);

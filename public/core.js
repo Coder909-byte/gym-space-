@@ -13,8 +13,9 @@ const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 /* YouTube videos for the exercise guides. The team can change them from the team desk. */
 const VIDS={'Squat':'Yw3s1JTExkU','Deadlift':'wYREQkVtvEc','Overhead press':'wuFsq9tOsfs','Lat pulldown':'SALxEARiMkw','Pull-up':'sIvJTfGxdFo'};
 const SIZE=30,MIN=5,IST=198e5;
-/* How many lessons each free course has. The lessons are in courses.js. */
+/* The free courses and how many lessons each has. The lessons are in courses.js. */
 const LESSONS={first:6,gym:5,food:6,lifts:6,fat:5,stuck:5};
+const COURSE={first:'Your first two weeks in the gym',gym:'Pick a gym without overpaying',food:'Eat for your goal on Indian food',lifts:'Learn the main lifts',fat:'Lose fat, keep muscle',stuck:'Stuck? Get past a plateau'};
 /* Group programs. Each session lists [exercise, sets, fewest reps, most reps]. The team can add more from the team desk. */
 const FB=[['Full body A',[['Goblet squat',3,10,12],['Push-up',3,8,12],['Lat pulldown',3,10,12],['Plank',3,30,45]]],['Full body B',[['Dumbbell Romanian deadlift',3,10,12],['Dumbbell shoulder press',3,8,12],['Seated cable row',3,10,12],['Dead bug',3,8,12]]],['Full body C',[['Lunge',3,10,12],['Dumbbell press',3,8,12],['Dumbbell row',3,10,12],['Farmer’s carry',3,30,40]]]];
 const PROGS=[
@@ -41,6 +42,33 @@ const photo=v=>{v=String(v??'');if(v&&!/^data:image\/(jpeg|png|webp);base64,[A-Z
 /* catches the obvious cases. A person on the team decides, and nothing is hidden by this. */
 const screen=t=>/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/.test(t)?'has a phone number':/https?:\/\/|www\.|\b[\w-]+\.(?:com|in|net|org|shop|fit)\b/i.test(t)?'has a link':/(.)\1{6,}/.test(t)||t.replace(/[^\p{L}]/gu,'').length<8?'says very little':'';
 const e1rm=(kg,r)=>r<=1?kg:kg*(1+r/30);
+/* weeks run Monday to Sunday, India time */
+const weekNo=t=>Math.floor(((t+IST)/DAY+3)/7);
+/* a plank or a carry is timed, so its number is seconds and not reps */
+const timed=n=>/Plank|carry/i.test(n),repsOf=sets=>(sets||[]).filter(s=>!s.warm&&!timed(s.n)).reduce((a,s)=>a+s.r,0);
+/* The share of recent weeks that went to plan. A bad week costs one week, never the rest. Weeks marked as ill, away or a planned
+   break aren't counted either way, and this week counts only once it's done. */
+const onPlan=(workouts,days,breaks=[],at=Date.now())=>{const k=weekNo(at),c={},off=new Set(breaks.map(b=>b.w));for(const w of workouts){const i=weekNo(w.t);(c[i]??=new Set).add(Math.floor((w.t+IST)/DAY))}const ks=Object.keys(c).map(Number);if(!days||!ks.length)return{on:0,of:0};
+ let on=0,of=0;for(let i=Math.max(Math.min(...ks),k-12);i<=k;i++){const ok=(c[i]?.size||0)>=days;if(i==k&&!ok||off.has(i)&&!ok)continue;of++;if(ok)on++}return{on,of}};
+/* Lifts that have stopped moving. Each week's best is compared with the best so far, not with the week before, so a dip and a small
+   recovery don't hide it. A lift counts as stuck after three training weeks without a new best. The advice comes from the member's own log. */
+const plateau=(workouts=[],weights=[],plan=null,at=Date.now())=>{const k=weekNo(at),wk={},out=[],W=workouts.filter(w=>k-weekNo(w.t)<26),mo=W.filter(w=>at-w.t<28*DAY),sess=new Set(mo.map(w=>Math.floor((w.t+IST)/DAY))).size/4,days=plan?.custom?.length||plan?.days||0;
+ const avg=(a,b)=>{const l=weights.filter(w=>at-w.t>=a*DAY&&at-w.t<b*DAY);return l.length?l.reduce((s,w)=>s+w.kg,0)/l.length:null},nw=avg(0,10),old=avg(18,35),drift=nw!=null&&old!=null?nw-old:null;
+ for(const w of W)for(const s of w.sets)if(!s.warm&&s.kg>0&&s.r>0&&s.r<=20&&!timed(s.n)){const i=weekNo(w.t),v=e1rm(s.kg,s.r);wk[s.n]??={};wk[s.n][i]=Math.max(wk[s.n][i]||0,v)}
+ for(const[n,b]of Object.entries(wk)){const l=Object.entries(b).map(([i,v])=>[+i,v]).sort((a,b)=>a[0]-b[0]);if(l.length<4||k-l.at(-1)[0]>2)continue;let best=0,bw=0,seen=0;for(const[i,v]of l)if(v>best*1.005){best=v;bw=i;seen=0}else seen++;if(seen<3||k-bw<3)continue;
+  const mine=mo.flatMap(w=>w.sets).filter(s=>s.n==n&&!s.warm),per=mine.length/4,r=mine.map(s=>s.r),tries=[];
+  if(days&&sess<days*.75)tries.push(`You trained ${+sess.toFixed(1)} days a week over the last four weeks, and your plan has ${days}. Get those sessions back first. That may be all it needs.`);
+  if(drift!=null&&drift<-.8)tries.push('Your body weight is coming down. Holding a lift while you lose weight is a good result, so keep the weight where it is.');
+  if(per&&per<6)tries.push(`You do about ${Math.max(1,Math.round(per))} ${Math.round(per)>1?'sets':'set'} of it a week. Add two more for the next three weeks.`);
+  if(r.length&&Math.max(...r)-Math.min(...r)<=1)tries.push(r[0]<=6?`Your sets have all been about ${r[0]} reps. Spend three weeks on sets of 8 to 10 with less weight, then come back to this.`:`Your sets have all been about ${r[0]} reps. Spend three weeks on sets of 4 to 6 with a little more weight, then come back to this.`);
+  if(tries.length<3)tries.push('Take one easier week: the same lifts, about 10% less weight and half the sets. Then build up again.');
+  if(tries.length<3)tries.push('Check the basics. Aim for seven hours of sleep and protein at every meal.');
+  out.push({n,weeks:k-bw,best,now:l.at(-1)[1],tries:tries.slice(0,3)})}
+ out.sort((a,b)=>LIFTS.includes(b.n)-LIFTS.includes(a.n)||b.weeks-a.weeks);
+ const dir=plan?Math.sign(plan.tw-plan.w):0;if(dir&&drift!=null&&at-(plan.t||0)>21*DAY&&(plan.tw-nw)*dir>.3&&drift*dir<.3)out.push({n:'Body weight',weeks:3,best:nw,now:nw,tries:[...(dir<0?['Log everything you eat for one full week, including oil, chai and snacks. The missing calories are usually there.','If the log is right, eat about 150 calories less a day or add a 20 minute walk. Change one thing, then wait two weeks.']:['Log everything you eat for one full week. Most people eat less than they think on busy days.','If the log is right, add about 200 calories a day, such as a glass of milk and a banana. Then wait two weeks.']),'Weigh yourself in the morning before breakfast. Salt, water and late dinners can move the number by a kilo.']});
+ return out};
+/* Reads what the photo model wrote. It can break its own quotes, so each food is read on its own. */
+const mealItems=t=>(String(t??'').match(/\{[^{}]*\}/g)||[]).map(o=>{const s=k=>(new RegExp(`"${k}"\\s*:\\s*"([^"]{1,60})`).exec(o)?.[1]||'').trim(),n=k=>Math.round(+(new RegExp(`"${k}"\\s*:\\s*"?([\\d.]+)`).exec(o)?.[1]??NaN)),name=s('n').slice(0,40),kcal=n('kcal');let p=n('p');if(!name||!(kcal>=0&&kcal<=2500))return null;if(!(p>=0))p=0;return{n:name[0].toUpperCase()+name.slice(1),q:s('q').slice(0,30),kcal,p:Math.min(p,Math.round(kcal/4))}}).filter(Boolean).slice(0,8);
 const wclass=(sex,bw)=>{const c=sex=='Women'?[48,57,69,84]:[59,74,93,120];const m=c.find(x=>bw<=x);return m?`Up to ${m} kg`:`Over ${c[3]} kg`};
 /* null when nobody has told us the fee yet */
 /* A gym's own price list: [[months, rupees], ...]. The cheapest way to cover a stay, buying whole plans. */
@@ -109,7 +137,7 @@ function Core(S,opt={}){
  async exportData(u){need(u,'community');const o={profile:await user(u.id)};for(const c of['workouts','weights','foodlog','orders','pays','supmsgs','budmsgs'])o[c]=await S.all(c,u.id);for(const[c,f]of[['posts','by'],['comments','by'],['gposts','by'],['gmem','uid'],['reviews','uid'],['lifts','uid']])o[c]=(await S.all(c)).filter(x=>x[f]==u.id);o.plan=await S.get('plans',u.id);o.courses=await S.get('learn',u.id);o.buddy=await S.get('budset',u.id);return o},
  async deleteAccount(u){need(u,'community');for(const c of['workouts','weights','foodlog','orders','notes','supmsgs','budmsgs'])for(const d of await S.all(c,u.id))await S.del(c,d.id);
   for(const[c,f]of[['posts','by'],['comments','by'],['reviews','uid'],['lifts','uid'],['likes','uid'],['cvotes','uid'],['gmem','uid'],['gposts','by'],['joins','uid'],['links','from'],['links','to'],['ads','by']])for(const d of await S.all(c))if(d[f]==u.id)await S.del(c,d.id);
-  for(const c of['plans','partners','coaches','carts','learn','budset'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
+  for(const c of['learn','budset','plans','partners','coaches','carts'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
  /* free courses: which lessons somebody has finished. A finished course shows on their profile. */
  async learn(u){return u?(await S.get('learn',u.id))?.done||{}:{}},
  async lesson(u,{c,n}){need(u,'community');if(!Object.hasOwn(LESSONS,c))fail('gone','That course isn’t here any more');n=num(n,0,LESSONS[c]-1,'That lesson isn’t here any more');const o=await S.get('learn',u.id)||{id:u.id,done:{},full:[]},l=[...new Set([...(o.done[c]||[]),n])],full=l.length>=LESSONS[c]&&!o.full.includes(c);await S.put('learn',u.id,{...o,done:{...o.done,[c]:l},full:full?[...o.full,c]:o.full});return{done:l,full}},
@@ -174,7 +202,7 @@ function Core(S,opt={}){
  async training(u,{id:i}={}){const w=i||u?.id;if(!w)return{workouts:[],weights:[],plan:null};if(w!=u?.id){const m=await user(w);const ok=m?.sample&&!u||(await S.all('links',w)).some(l=>l.kind=='coach'&&l.status=='on'&&l.to==u?.id&&l.from==w);if(!ok)fail('denied','Only the member and their coach can see this')}
   return{workouts:(await S.all('workouts',w)).sort((a,b)=>a.t-b.t),weights:(await S.all('weights',w)).sort((a,b)=>a.t-b.t),plan:await S.get('plans',w)}},
  async saveWorkout(u,a){need(u,'log');const sets=(a.sets||[]).slice(0,200).map(s=>({n:txt(s.n,60,'Name the exercise'),part:s.part in MUSCLE?s.part:'',kg:num(s.kg,0,1000,'Check the weight'),r:num(s.r,1,500,'Check the reps'),warm:!!s.warm}));if(!sets.length)fail('input','Log at least one set first');
-  const k=/^[\w-]{6,40}$/.test(a.id||'')?a.id:id(),prev=await S.all('workouts',u.id),w={id:u.id+'_'+k,uid:u.id,name:txt(a.name||'Workout',60,'Name the workout'),note:txt(a.note,300,'',0),sets,t:Math.min(+a.t||now(),now())};if(await S.get('workouts',w.id))return{w,prs:[]};
+  const k=/^[\w-]{6,40}$/.test(a.id||'')?a.id:id(),prev=await S.all('workouts',u.id),w={id:u.id+'_'+k,uid:u.id,name:txt(a.name||'Workout',60,'Name the workout'),note:txt(a.note,300,'',0),sets,t:Math.min(+a.t||now(),now())};const pl=(Array.isArray(a.plan)?a.plan:[]).slice(0,30).map(p=>({n:txt(p.n,60,'Name the exercise'),s:num(p.s,1,20,'Check the sets'),r:num(p.r,1,500,'Check the reps')}));if(pl.length)w.plan=pl;if(await S.get('workouts',w.id))return{w,prs:[]};
   const best=(l,n)=>Math.max(0,...l.flatMap(x=>x.sets).filter(s=>s.n==n&&!s.warm).map(s=>e1rm(s.kg,s.r)));const prs=[...new Set(sets.map(s=>s.n))].filter(n=>{const b=best(prev,n);return b&&best([w],n)>b+.01});await S.put('workouts',w.id,w,u.id);await tally(u.id);return{w,prs}},
  async deleteWorkout(u,{id:i}){need(u,'log');const w=await S.get('workouts',i);if(!w||w.uid!=u.id)fail('denied','That isn’t your workout');await S.del('workouts',i);await tally(u.id);return true},
  async addWeight(u,{kg}){need(u,'log');const d=new Date(now()).toISOString().slice(0,10),k=u.id+'_'+d;await S.put('weights',k,{id:k,kg:num(kg,35,250,'Enter a weight from 35 to 250 kg'),t:now()},u.id);return true},
@@ -187,6 +215,10 @@ function Core(S,opt={}){
  async addPlace(u,a){need(u,'food');const p={id:id(),name:txt(a.name,60,'What’s the place called?'),city:town(a.city,'Choose the city'),diet:one(a.diet,['Veg','Egg','Non-veg'],'Choose veg, egg or non-veg'),dish:txt(a.dish,80,'Which dish should people order?'),price:num(a.price,1,5000,'Enter the price in rupees'),ask:txt(a.ask,120,'',0),url:link(a.url),by:u.id,t:now()};await S.put('places',p.id,p);return p},
  async foodlog(u){return u?(await S.all('foodlog',u.id)).sort((a,b)=>b.t-a.t):[]},
  async addFood(u,a){need(u,'food');const f={id:id(),n:txt(a.n,60,'What did you eat?'),kcal:num(a.kcal,0,5000,'Enter calories from 0 to 5,000'),p:num(a.p,0,400,'Enter protein from 0 to 400 g'),q:num(a.q||1,.25,20,'Check the amount'),t:now()};await S.put('foodlog',f.id,f,u.id);return f},
+ /* a meal from a photo, after the member has checked it. The photo itself is never kept. */
+ async addMeal(u,{items}){need(u,'food');const l=(Array.isArray(items)?items:[]).slice(0,12).map(a=>({id:id(),n:txt([a.n,a.q].filter(Boolean).join(', '),80,'Name each food'),kcal:num(a.kcal,0,5000,'Enter calories from 0 to 5,000'),p:num(a.p,0,400,'Enter protein from 0 to 400 g'),q:1,t:now()}));if(!l.length)fail('input','Add at least one food');for(const f of l)await S.put('foodlog',f.id,f,u.id);return l.length},
+ /* a week that shouldn't count: ill, away or a planned break. Only the member sees it. */
+ async setBreak(u,a){need(u,'log');const w=weekNo(now())-(a.last?1:0),m=await user(u.id),l=(m.breaks||[]).filter(b=>b.w!=w&&b.w>w-20);if(a.why)l.push({w,why:one(a.why,['ill','away','rest'],'Choose a reason')});await S.put('users',u.id,{...m,breaks:l},m.gym);return l},
  async removeFood(u,{id:i}){need(u,'food');if(!(await S.all('foodlog',u.id)).some(f=>f.id==i))fail('denied','That isn’t in your log');await S.del('foodlog',i);return true},
 
  /* ---- partners, coaches, messages ---- */
@@ -342,6 +374,5 @@ const COMMON=new Set('gym gyms gymnasium fitness fit club centre center the and 
 const words=s=>[...new Set(String(s??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’`.]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean))];
 const sameGym=(a,b,place='')=>{const p=new Set(words(place)),A=words(a),B=words(b),k=l=>l.filter(x=>!COMMON.has(x)&&!p.has(x)),x=k(A),y=k(B);if(!x.length||!y.length)return A.filter(w=>!p.has(w)).sort().join()==B.filter(w=>!p.has(w)).sort().join();const n=x.filter(w=>y.includes(w)).length;return n>0&&n>=Math.max(x.length,y.length)/2};
 const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
-const COURSE={first:'Your first two weeks in the gym',gym:'Pick a gym without overpaying',food:'Eat for your goal on Indian food',lifts:'Learn the main lifts',fat:'Lose fat, keep muscle',stuck:'Stuck? Get past a plateau'};
-root.Gym={LESSONS,COURSE,DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
+root.Gym={LESSONS,COURSE,weekNo,timed,repsOf,onPlan,plateau,mealItems,DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
 })(globalThis);
