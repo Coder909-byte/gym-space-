@@ -1,176 +1,240 @@
 {
-"ooepftx8ab4aed9d9": {
-"p": [
-[
-1,
-5000
-],
-[
-3,
-12000
-],
-[
-6,
-17000
-],
-[
-12,
-23000
-]
-],
-"u": "https://www.phoenix-fitness.in/pricing",
-"d": "2026-12-30"
-},
-"ooepftxe3054df81b": {
-"p": [
-[
-1,
-4000
-],
-[
-3,
-9500
-],
-[
-6,
-13000
-],
-[
-12,
-17000
-]
-],
-"u": "https://fitdeckbangalore.com/",
-"d": "2026-12-30",
-"x": "GST is extra."
-},
-"oqtviund6333e7e78": {
-"p": [
-[
-1,
-2000
-],
-[
-3,
-5000
-],
-[
-6,
-10000
-],
-[
-12,
-15000
-]
-],
-"u": "https://gymbeastindore.com/",
-"d": "2026-12-30"
-},
-"oqtviune2f4187339": {
-"p": [
-[
-1,
-2000
-],
-[
-3,
-5000
-],
-[
-6,
-10000
-],
-[
-12,
-15000
-]
-],
-"u": "https://gymbeastindore.com/",
-"d": "2026-12-30"
-},
-"otnujaxfa0b8ba79d": {
-"p": [
-[
-1,
-4500
-],
-[
-3,
-9000
-],
-[
-6,
-13000
-],
-[
-12,
-18000
-]
-],
-"u": "https://moleculefitness.in",
-"d": "2026-12-30"
-},
-"otnujax9584bd5f56": {
-"p": [
-[
-1,
-4500
-],
-[
-3,
-9000
-],
-[
-6,
-13000
-],
-[
-12,
-18000
-]
-],
-"u": "https://moleculefitness.in",
-"d": "2026-12-30"
-},
-"otnujax7a800b686b": {
-"p": [
-[
-3,
-8000
-],
-[
-6,
-12000
-],
-[
-12,
-16000
-]
-],
-"u": "https://korrfit.in/#pricing",
-"d": "2026-12-30",
-"x": "The gym also runs short offers."
-},
-"oyhwhnl715aff9bbe": {
-"p": [
-[
-1,
-10000
-],
-[
-3,
-25000
-],
-[
-6,
-40000
-],
-[
-12,
-60000
-]
-],
-"u": "https://www.everydayfitness.in/",
-"d": "2026-12-30"
-}
+ "ooepftx8ab4aed9d9": {
+  "p": [
+   [
+    1,
+    5000
+   ],
+   [
+    3,
+    12000
+   ],
+   [
+    6,
+    17000
+   ],
+   [
+    12,
+    23000
+   ]
+  ],
+  "u": "https://www.phoenix-fitness.in/pricing",
+  "d": "2026-12-30"
+ },
+ "ooepftxe3054df81b": {
+  "p": [
+   [
+    1,
+    4000
+   ],
+   [
+    3,
+    9500
+   ],
+   [
+    6,
+    13000
+   ],
+   [
+    12,
+    17000
+   ]
+  ],
+  "u": "https://fitdeckbangalore.com/",
+  "d": "2026-12-30",
+  "x": "GST is extra."
+ },
+ "oqtviund6333e7e78": {
+  "p": [
+   [
+    1,
+    2000
+   ],
+   [
+    3,
+    5000
+   ],
+   [
+    6,
+    10000
+   ],
+   [
+    12,
+    15000
+   ]
+  ],
+  "u": "https://gymbeastindore.com/",
+  "d": "2026-12-30"
+ },
+ "oqtviune2f4187339": {
+  "p": [
+   [
+    1,
+    2000
+   ],
+   [
+    3,
+    5000
+   ],
+   [
+    6,
+    10000
+   ],
+   [
+    12,
+    15000
+   ]
+  ],
+  "u": "https://gymbeastindore.com/",
+  "d": "2026-12-30"
+ },
+ "otnujaxfa0b8ba79d": {
+  "p": [
+   [
+    1,
+    4500
+   ],
+   [
+    3,
+    9000
+   ],
+   [
+    6,
+    13000
+   ],
+   [
+    12,
+    18000
+   ]
+  ],
+  "u": "https://moleculefitness.in",
+  "d": "2026-12-30"
+ },
+ "otnujax9584bd5f56": {
+  "p": [
+   [
+    1,
+    4500
+   ],
+   [
+    3,
+    9000
+   ],
+   [
+    6,
+    13000
+   ],
+   [
+    12,
+    18000
+   ]
+  ],
+  "u": "https://moleculefitness.in",
+  "d": "2026-12-30"
+ },
+ "otnujax7a800b686b": {
+  "p": [
+   [
+    3,
+    8000
+   ],
+   [
+    6,
+    12000
+   ],
+   [
+    12,
+    16000
+   ]
+  ],
+  "u": "https://korrfit.in/#pricing",
+  "d": "2026-12-30",
+  "x": "The gym also runs short offers."
+ },
+ "oyhwhnl715aff9bbe": {
+  "p": [
+   [
+    1,
+    10000
+   ],
+   [
+    3,
+    25000
+   ],
+   [
+    6,
+    40000
+   ],
+   [
+    12,
+    60000
+   ]
+  ],
+  "u": "https://www.everydayfitness.in/",
+  "d": "2026-12-30"
+ },
+ "osulabtf46f11bccb": {
+  "p": [
+   [
+    1,
+    3000
+   ],
+   [
+    3,
+    6500
+   ],
+   [
+    6,
+    8500
+   ],
+   [
+    12,
+    12000
+   ]
+  ],
+  "u": "https://fitnessfactory.fit/Sarjapur/smart-cost-gym/",
+  "d": "2026-12-30",
+  "x": "Price when you pay with the gym’s own FitCash. Paying at the desk costs more."
+ },
+ "ovtrdof8829754934": {
+  "p": [
+   [
+    1,
+    3000
+   ],
+   [
+    3,
+    9500
+   ],
+   [
+    6,
+    11500
+   ],
+   [
+    12,
+    15000
+   ],
+   [
+    24,
+    28000
+   ]
+  ],
+  "u": "https://adfitness.in/pokhariput-pricing/",
+  "d": "2026-12-30"
+ },
+ "oodzlvge1d88e69b2": {
+  "p": [
+   [
+    9,
+    5999
+   ],
+   [
+    24,
+    11999
+   ]
+  ],
+  "u": "https://www.myfitnessclub.in/memberships",
+  "d": "2026-12-30",
+  "x": "An offer price, so ask if it’s still running."
+ }
 }
