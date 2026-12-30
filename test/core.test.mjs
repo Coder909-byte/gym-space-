@@ -41,6 +41,12 @@ test('a gym from the open list: unknown fee, first fee shows, closing needs the 
  assert.equal(await C.call(a,'fixGym',{id:i,wrong:'It has closed'}),'sent');const f=(await C.call(b,'admin')).fixes.find(x=>x.c.why);assert.equal((await C.call(null,'gyms'))[0].status,'on');await C.call(b,'decide',{kind:'fix',id:f.id,yes:1});assert.equal((await C.call(null,'gyms'))[0].status,'closed');
  await C.call(a,'claimGym',{id:i,proof:'Call the desk'});assert.equal((await C.call(b,'admin')).claims.length,1)});
 
+test('prices from a gym’s own website: cheapest whole plans, and a member’s word wins',async()=>{const{trueCost,cheapest,listed}=globalThis.Gym,list={p:[[1,2000],[3,5000],[12,15000]],u:'https://x.example',d:'2026-12-30'};
+ assert.deepEqual([1,2,3,4,6,10].map(n=>cheapest(list.p,n)[0]),[2000,4000,5000,7000,10000,15000]);assert.equal(trueCost({list},6),10000/6);assert.equal(trueCost({fee:900,join:0,list},6),900);assert.equal(trueCost({},6),null);
+ const i='oabcdef0123456789',row=['0123456789','Real gym','Kothrud',18.5,73.8,'','',list],S=globalThis.Gym.Mem();let r=row;const C=globalThis.Gym.Core(S,{find:async()=>listed('abcdef','Pune',r)}),u=await C.createUser({name:'Asha',email:'p@example.com',city:'Pune',adult:true});
+ assert.equal((await C.call(u.id,'gym',{id:i,stay:3})).cost,5000/3);await C.call(u.id,'crowd',{gym:i,slot:1,v:50});r=[...row.slice(0,7),{...list,p:[[1,1000]]}];assert.equal((await C.call(u.id,'gym',{id:i,stay:3})).cost,1000);
+ assert.equal(await C.call(u.id,'fixGym',{id:i,fee:1800}),'live');assert.equal((await C.call(u.id,'gym',{id:i,stay:3})).cost,1800)});
+
 test('gym finder: reads budgets by rule, never from the AI alone, and keeps unknown fees apart',()=>{const{want,pickGyms,sameGym}=globalThis.Gym,b=(t,a)=>want(t,a).budget;
  assert.deepEqual(['closest gym under 1500','gym under 1.5k','₹1,200 a month sector 62','18000 a year with AC','within 5000 m, rs 900','ਮੇਰੇ ਨੇੜੇ ਜਿਮ ੮੦੦ ਰੁਪਏ','पुणे में जिम, १५०० से कम','good gym','5 km, 24 hours'].map(t=>b(t)),[1500,1500,1200,1500,900,800,1500,null,null]);
  assert.equal(b('good gym',{budget:700}),null);assert.equal(b('ek hazaar tak',{budget:1000}),1000);assert.equal(b('under 1500',{budget:99}),1500);

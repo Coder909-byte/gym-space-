@@ -26,7 +26,10 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 - Search engines: `build.mjs` tells them not to list the site. Remove the `X-Robots-Tag` line when the name is ready.
 
 ## The gym list
-`public/gyms/` holds about 21,300 real gyms from Overture Maps (open data that businesses may use), one small file per town, so reading them costs no database work. A gym is copied into the database the first time a member adds something to it. `tools/gyms.py` makes the files from a newer release; ids stay the same. The source has no fees, hours or ratings, so none are shown. Never fill this list from Google Maps: its terms don't allow it.
+`public/gyms/` holds about 21,300 real gyms from Overture Maps (open data that businesses may use), one small file per town, so reading them costs no database work. A gym is copied into the database the first time a member adds something to it. `tools/gyms.py` makes the files from a newer release; ids stay the same. The source has no fees, hours or ratings. Never fill this list from Google Maps: its terms don't allow it.
+
+## Listed prices
+`tools/prices.json` holds prices read from gyms' own websites, each with the page and the date. `tools/prices.py` writes them into `public/gyms/`; run it after `gyms.py` too. Add a price only for the branch it was published for, never an estimate, and not from sites whose terms forbid reuse (cult.fit, goldsgym.in and fitnessfirst.net.in do). A fee from a member replaces the listed price. After 90 days the site says the price may be old.
 
 ## Find my gym
 `#finder`: the visitor writes what they want in any language. Workers AI turns the sentence into a budget, a place and must-haves; rules in `Gym.want` check it and take over when the AI is off. `Gym.pickGyms` then sorts by distance. Only a gym whose fee a member has told us can "fit" a budget; the rest are listed apart as "fee not known yet". The visitor's location stays in the browser.

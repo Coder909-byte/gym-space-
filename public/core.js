@@ -41,16 +41,19 @@ const screen=t=>/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/.test(t)?'has a phone num
 const e1rm=(kg,r)=>r<=1?kg:kg*(1+r/30);
 const wclass=(sex,bw)=>{const c=sex=='Women'?[48,57,69,84]:[59,74,93,120];const m=c.find(x=>bw<=x);return m?`Up to ${m} kg`:`Over ${c[3]} kg`};
 /* null when nobody has told us the fee yet */
-const trueCost=(g,months)=>g.fee==null?null:g.fee+(g.join||0)/months;
+/* A gym's own price list: [[months, rupees], ...]. The cheapest way to cover a stay, buying whole plans. */
+const cheapest=(p,n)=>{const f=[[0,[]]];for(let i=1;i<=n;i++)f[i]=p.map(x=>{const b=f[Math.max(0,i-x[0])];return[b[0]+x[1],[...b[1],x]]}).sort((a,b)=>a[0]-b[0]||a[1].length-b[1].length)[0];return f[n]};
+/* What a member told us counts first, then the price on the gym's own website. */
+const trueCost=(g,months)=>g.fee!=null?g.fee+(g.join||0)/months:g.list?.p?.length?cheapest(g.list.p,Math.max(1,Math.round(months)))[0]/months:null;
 /* One line of public/gyms/<file>.json, as a gym. These come from open map data: no fee, hours or ratings, because the source has none. */
-const listed=(f,city,[h,name,area,lat,lng,phone,web])=>({id:'o'+f+h,name,area,city,...(lat==null?{}:{lat,lng}),phone,web,fee:null,join:null,day:null,open:null,close:null,has:[],busy:null,checked:0,status:'on',src:'overture'});
+const listed=(f,city,[h,name,area,lat,lng,phone,web,list])=>({id:'o'+f+h,name,area,city,...(lat==null?{}:{lat,lng}),phone,web,fee:null,join:null,day:null,open:null,close:null,has:[],busy:null,checked:0,status:'on',src:'overture',...(list?{list}:{})});
 const LISTED=/^o([a-z]{6})([0-9a-f]{10})$/;
 
 function Core(S,opt={}){
  const now=opt.now||Date.now,id=opt.id||(()=>{const a=crypto.getRandomValues(new Uint8Array(9));return[...a].map(x=>x.toString(36).padStart(2,'0')).join('')});
  const user=u=>S.get('users',u);
  /* a gym from our database, or from the open list. It moves into the database the first time a member adds something to it. */
- const gymAt=async i=>await S.get('gyms',i)||(LISTED.test(i)&&await opt.find?.(i))||null;
+ const gymAt=async i=>{const g=await S.get('gyms',i),o=LISTED.test(i)&&await opt.find?.(i)||null;if(!g||!o)return g||o;const{list,...x}=g;return o.list?{...x,list:o.list}:x};
  const keep=async g=>{if(!await S.get('gyms',g.id))await S.put('gyms',g.id,g)};
  const town=(v,m='Choose your city')=>txt(v,40,m).replace(/\s+/g,' ').replace(/(^|[\s-])\p{Ll}/gu,x=>x.toUpperCase());
  const team=(u,m='Only the team can do this')=>{if(!isAdmin(u))fail('denied',m)};
@@ -324,5 +327,5 @@ const COMMON=new Set('gym gyms gymnasium fitness fit club centre center the and 
 const words=s=>[...new Set(String(s??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’`.]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean))];
 const sameGym=(a,b,place='')=>{const p=new Set(words(place)),A=words(a),B=words(b),k=l=>l.filter(x=>!COMMON.has(x)&&!p.has(x)),x=k(A),y=k(B);if(!x.length||!y.length)return A.filter(w=>!p.has(w)).sort().join()==B.filter(w=>!p.has(w)).sort().join();const n=x.filter(w=>y.includes(w)).length;return n>0&&n>=Math.max(x.length,y.length)/2};
 const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
-root.Gym={DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
+root.Gym={DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
 })(globalThis);
