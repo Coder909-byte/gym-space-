@@ -49,3 +49,6 @@ test('sums are done by rule, and the due session only shows when they ask about 
  const X=setup('Yes.\n\nNext session: Lower A.'),a=await X.join('Asha',{plus:'month'});await a('savePlan',{goal:'muscle',exp:'mid',days:4,eq:'gym',mins:60,w:70,tw:72,wk:20});await a('buddySet',{ok:1});
  const r=(await a('buddySay',{text:'is peanut butter healthy'})).ok;assert.equal(r.it.x,'Yes.');assert.ok(!/Session due:/.test(X.sent[0].o.messages[0].content));assert.match(X.sent[0].o.messages[0].content,/trains for 6 months to 2 years/);
  await a('buddySay',{text:'what should I do today'});assert.match(X.sent[1].o.messages[0].content,/Session due: Upper A/)});
+
+test('the reply’s language follows the last message, not the ones before it',async()=>{const X=setup('Theek hai.'),a=await X.join('Asha',{plus:'month'});await a('buddySet',{ok:1});const last=()=>X.sent.at(-1).o.messages.at(-1).content;
+ await a('buddySay',{text:'aaj kya karu gym me?'});assert.match(last(),/Hinglish/);await a('buddySay',{text:'Make me a plan, tell me what to do'});assert.match(last(),/only in English/);await a('buddySay',{text:'क्या मैं दौड़ूं?'});assert.match(last(),/script of this message/);assert.equal((await a('buddy')).ok.msgs[2].x,'Make me a plan, tell me what to do')});

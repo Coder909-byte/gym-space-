@@ -101,7 +101,10 @@ const sumText=q=>{const l=sums(q);return l.length?'\nWorked out:\n'+l.join('\n')
 /* ---- answers ---- */
 /* the reply's language is decided by rule: the model alone sometimes answers English in Hinglish */
 const HING=/\b(hai|hain|hu|hoon|kya|kaise|kyu|kyun|kitna|kitne|kitni|nahi|nahin|mera|meri|mere|mujhe|karu|karna|kare|karo|chahiye|raha|rahi|aur|bhai|yaar|kab|kaun|batao|ho|se|ka|ki|ke|ko|mein|dard|baad|lu|le|lene|waqt|wala|wali|gaya|gayi|din|agar|toh|bahut|zyada|kam|koi|kuch|diya|liya|ne|kar|aana|jana|jaana|bhi|tha|thi|hota|hoti|rahe|sakta|sakti|sakte)\b/gi;
-const tongue=q=>/[^\u0000-\u024f\u2000-\u2bff\ufe0f\u{1f000}-\u{1ffff}]/u.test(q)?'\nReply in the language and script of the last message.':(q.match(HING)||[]).length>1?'\nThe last message is Hindi in English letters. Reply the same way, in simple Hinglish with English letters.':'\nReply in English, unless the last message is clearly in another language.';
+const ENG=/\b(the|is|are|am|i|my|you|what|how|why|when|which|can|should|do|does|for|a|an|of|to|and|it|have|with|will|need)\b/gi;
+const tongue=q=>/[^\u0000-\u024f\u2000-\u2bff\ufe0f\u{1f000}-\u{1ffff}]/u.test(q)?'Reply in the language and script of this message.':(q.match(HING)||[]).length>1?'This message is Hindi in English letters. Reply the same way, in simple Hinglish with English letters.':(q.match(ENG)||[]).length>1?'This message is in English. Reply only in English, even if earlier messages were in another language.':'Reply in the language of this message.';
+/* it goes right after the question, because further up the older messages win */
+const ask=q=>`${q}\n\n(Note from the site: ${tongue(q)})`;
 const CARE={food:'This message shows signs of an eating disorder. Give no numbers for calories, weight or fat loss, not even their own targets. Don’t help them lose weight now. Be warm, say it’s common and treatable, and name one person or place to turn to.',drugs:'This is about performance drugs. No doses, cycles, sources or protocols.',pregnancy:'Pregnancy: careful, and a doctor’s go-ahead.',pain:'Pain or injury: include the signs that mean seeing a doctor.',minor:'They may be under 18: food, form and sleep only; no dieting targets, fat burners or max lifts.'};
 const notesFor=(q,n)=>{const l=Know.find(q,n),top=l[0]?.score||0;return l.filter(x=>x.score>2.5&&x.score>=top*.45)};
 const noteText=N=>N.length?'\nNotes:\n'+N.map((k,i)=>`[${i+1}] ${k.t}: ${k.x}`).join('\n'):'';
@@ -121,7 +124,7 @@ const known=(l,f)=>{const w=Know.toks(f).filter(x=>x!='member');return!w.length|
 const plain=N=>N.length?{x:N[0].x,src:[N[0].id],go:[],off:1}:{x:'We’ve used up today’s free AI answers, and our notes don’t cover that one. Answers start again at 5:30 in the morning, India time. You can also ask people who lift.',src:[],go:['advice'],off:1};
 async function help(env,db,q,who){const N=notesFor(q,3),P=Know.where(q,3),care=Know.care(q),r=Know.red(q);if(r)return{red:r.kind};
  if(!await who())return{x:null,why:'limit'};
- const a=await brain(env,db,'help',[{role:'system',content:HELPER+noteText(N)+sumText(q)+(P.length?'\nPages that may fit:\n'+P.map(s=>`${s.h}: ${s.x}`).join('\n'):'')+care.map(c=>'\n'+CARE[c]).join('')+tongue(q)},{role:'user',content:q}],350);
+ const a=await brain(env,db,'help',[{role:'system',content:HELPER+noteText(N)+sumText(q)+(P.length?'\nPages that may fit:\n'+P.map(s=>`${s.h}: ${s.x}`).join('\n'):'')+care.map(c=>'\n'+CARE[c]).join('')},{role:'user',content:ask(q)}],350);
  if(!a)return{x:null,why:'off'};const t=tidy(a.x,N,care);return{x:t.x,go:t.go,src:t.src}}
 /* ---- the buddy's own endpoints ---- */
 const F=(m,c='input',f)=>{throw new Gym.Fail(c,m,f)};
@@ -147,7 +150,7 @@ async function act(env,db,S,core,uid,what,a,limit){const u=uid&&await core.call(
  if(red){const m=await say(`${red.head}. ${red.text}`,{red:red.kind});return{me:view(mine),it:view(m),left:await left()}}
  const prev=old.filter(m=>m.r=='u').at(-1),short=Know.toks(q).length<4&&prev&&t-prev.t<36e5&&!(Know.find(q,1)[0]?.score>5),N=notesFor(short?q+' '+prev.x:q,4),care=Know.care(q),crisis=old.some(m=>m.red=='self'&&t-m.t<3*DAY);
  const[T0,L,fs]=await Promise.all([core.call(uid,'training'),core.call(uid,'foodlog'),S.get('foodset',uid)]),T={...T0,food:fs?.goal},hist=old.filter(m=>t-m.t<2*DAY).slice(-6).map(m=>({role:m.r=='u'?'user':'assistant',content:m.x.slice(0,600)}));while(hist[0]?.role=='assistant')hist.shift();
- const g=await brain(env,db,'pro',[{role:'system',content:`${COACH}\n<member>\n${care.includes('food')?`Member: ${u.name.split(' ')[0].replace(/[<>]/g,'')}`:about(u,T,L,set,t,q)}\n</member>${noteText(N)}${sumText(q)}${care.map(c=>'\n'+CARE[c]).join('')}${crisis?'\nThey spoke about harming themselves in the last days. Be gentle, ask how they are, and remind them once of Tele MANAS on 14416.':''}${tongue(q)}`},...hist,{role:'user',content:q}],/\bplan\b|diet chart|routine|schedule/i.test(q)?1100:700);
+ const g=await brain(env,db,'pro',[{role:'system',content:`${COACH}\n<member>\n${care.includes('food')?`Member: ${u.name.split(' ')[0].replace(/[<>]/g,'')}`:about(u,T,L,set,t,q)}\n</member>${noteText(N)}${sumText(q)}${care.map(c=>'\n'+CARE[c]).join('')}${crisis?'\nThey spoke about harming themselves in the last days. Be gentle, ask how they are, and remind them once of Tele MANAS on 14416.':''}`},...hist,{role:'user',content:ask(q)}],/\bplan\b|diet chart|routine|schedule/i.test(q)?1100:700);
  let r;if(g){r=tidy(g.x,N,care,q);if(r.mem&&(known(set.mem,r.mem)||!Know.toks(r.mem).some(w=>Know.toks(q).includes(w))||/target|goal|protein|calorie|\btrain(s|ing)?\b|weigh|\bnext\b|\bwants?\b/i.test(r.mem)))r.mem='';if(r.mem){const n={...set,mem:[...set.mem,r.mem].slice(-12)};await S.put('budset',uid,n,keyOf(n))}}else r=plain(N);
  const m=await say(r.x,{src:r.src,go:r.go,...(r.off?{off:1}:{})});return{me:view(mine),it:view(m),left:await left(),mem:g&&r.mem||''}}
 /* ---- messages the buddy sends first ---- made by rule from the member's log, so they cost no AI at all */
