@@ -47,7 +47,7 @@ const e1rm=(kg,r)=>r<=1?kg:kg*(1+r/30);
 /* weeks run Monday to Sunday, India time */
 const weekNo=t=>Math.floor(((t+IST)/DAY+3)/7);
 /* a plank or a carry is timed, so its number is seconds and not reps */
-const timed=n=>/Plank|carry/i.test(n),repsOf=sets=>(sets||[]).filter(s=>!s.warm&&!timed(s.n)).reduce((a,s)=>a+s.r,0);
+const timed=n=>/Plank|carry|Dead hang|hold\b|Wall sit|L-sit/i.test(n),repsOf=sets=>(sets||[]).filter(s=>!s.warm&&!timed(s.n)).reduce((a,s)=>a+s.r,0);
 /* The share of recent weeks that went to plan. A bad week costs one week, never the rest. Weeks marked as ill, away or a planned
    break aren't counted either way, and this week counts only once it's done. */
 const onPlan=(workouts,days,breaks=[],at=Date.now())=>{const k=weekNo(at),c={},off=new Set(breaks.map(b=>b.w));for(const w of workouts){const i=weekNo(w.t);(c[i]??=new Set).add(Math.floor((w.t+IST)/DAY))}const ks=Object.keys(c).map(Number);if(!days||!ks.length)return{on:0,of:0};
