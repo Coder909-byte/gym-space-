@@ -38,7 +38,7 @@ export class Pics{constructor(state){this.q=state.storage.sql;this.q.exec('CREAT
 const POOL=new Map,READS=new Set(['me','day','recap','ad','myGroup','begin','inbox','notes','training','foodlog','diary','foodTrend','body','routines','orders','partners','myPartner','learn','insight','program','settings','myAds','clients','pays']);
 /* What a visitor without an account sees can be up to 20 seconds old. */
 const FULL='More people came today than our free server allows. Everything is safe, and it opens again at 5:30 in the morning.';
-const PUB=new Set(['feed','board','gyms','gym','coaches','coach','news','challenges','questions','progs','prog','thread','places','shop','product','member','videos','issues']),seen=new Map;
+const PUB=new Set(['pulse','feed','board','gyms','gym','coaches','coach','news','challenges','questions','progs','prog','thread','places','shop','product','member','videos','issues']),seen=new Map;
 let SITE=null;const near=new Map,burst=(k,max)=>{const t=Math.floor(Date.now()/6e4),x=near.get(k);if(near.size>5000)near.clear();if(!x||x.t!=t){near.set(k,{t,n:1});return true}return++x.n<=max};
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const rnd=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
