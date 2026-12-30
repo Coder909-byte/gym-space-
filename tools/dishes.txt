@@ -1,0 +1,464 @@
+# name|other words people type|unit|grams on the plate|v, e or n|raw ingredients in grams, for one unit
+# Our own standard recipes. tools/foods.py works out the numbers from USDA values, so edit the recipe and not the result.
+Roti|chapati phulka fulka wheat|roti|40|v|atta 30
+Roti with ghee|chapati ghee|roti|44|v|atta 30,ghe 4
+Tandoori roti|chapati|roti|60|v|atta 45
+Butter naan|nan|naan|110|v|mai 68,crd 10,but 10,oil 2
+Plain naan|nan|naan|100|v|mai 66,crd 10,oil 2
+Garlic naan|nan|naan|112|v|mai 68,crd 10,but 10,gar 4
+Rumali roti||roti|65|v|mai 35,atta 10,oil 2
+Missi roti|besan roti|roti|55|v|atta 20,bes 20,oil 3
+Makki ki roti|maize corn roti|roti|80|v|cmf 50,ghe 5
+Bajra roti|pearl millet bhakri|roti|60|v|mil 42
+Jowar roti|sorghum bhakri|roti|60|v|jow 42
+Ragi roti|finger millet nachni|roti|60|v|mil 42
+Plain paratha|parantha|paratha|60|v|atta 40,oil 7
+Aloo paratha|potato parantha stuffed|paratha|130|v|atta 50,pot 60,oil 9
+Paneer paratha|parantha stuffed|paratha|130|v|atta 50,pan 45,oni 10,oil 9
+Gobi paratha|cauliflower gobhi parantha|paratha|130|v|atta 50,cau 60,oil 9
+Mooli paratha|radish parantha|paratha|130|v|atta 50,rad 60,oil 9
+Methi thepla|fenugreek|thepla|40|v|atta 25,spi 8,crd 5,oil 4
+Lachha paratha|laccha|paratha|80|v|atta 52,ghe 11
+Kerala parotta|malabar porotta barotta|parotta|80|v|mai 50,oil 11
+Kulcha|amritsari|kulcha|110|v|mai 60,pot 35,oil 5
+Puri|poori|puri|25|v|atta 17,oil 5
+Bhatura|bhature|bhatura|90|v|mai 50,crd 10,oil 14
+Rice|white rice steamed boiled chawal|bowl|180|v|ric 63
+Brown rice|cooked|bowl|180|v|brr 65
+Jeera rice|cumin|bowl|185|v|ric 62,ghe 7
+Ghee rice||bowl|190|v|ric 62,ghe 10,oni 10
+Lemon rice|chitranna|bowl|190|v|ric 60,oil 8,pnt 8
+Curd rice|thayir sadam dahi|bowl|230|v|ric 42,crd 110,oil 3
+Tamarind rice|puliyogare pulihora|bowl|190|v|ric 58,oil 9,pnt 8,tam 6
+Coconut rice||bowl|190|v|ric 58,oil 6,coc 25
+Tomato rice||bowl|200|v|ric 58,oil 7,tom 50,oni 20
+Veg pulao|vegetable pulav|plate|250|v|ric 70,oil 9,pea 20,car 20,bea 15,oni 25
+Veg biryani|vegetable biriyani|plate|330|v|ric 85,oil 14,pea 20,car 25,cau 25,pot 30,oni 35,crd 20
+Paneer biryani|biriyani|plate|340|v|ric 85,oil 14,pan 60,oni 40,crd 25
+Egg biryani|anda biriyani|plate|350|e|ric 85,oil 14,egg 100,oni 40,crd 25
+Chicken biryani|biriyani hyderabadi|plate|380|n|ric 90,oil 14,cht 130,oni 45,crd 30
+Mutton biryani|biriyani goat lamb|plate|380|n|ric 90,ghe 16,mut 130,oni 45,crd 30
+Fish biryani|biriyani|plate|360|n|ric 88,oil 14,fis 120,oni 40,crd 20
+Prawn biryani|shrimp biriyani|plate|350|n|ric 88,oil 14,prw 110,oni 40
+Khichdi|moong dal khichri|bowl|280|v|ric 40,moo 30,ghe 6
+Masala khichdi|vegetable khichri|bowl|300|v|ric 40,moo 30,ghe 8,pot 25,pea 15,car 15,oni 15
+Bisi bele bath|sambar rice|bowl|300|v|ric 42,tur 25,oil 7,ghe 4,car 20,bea 20,pea 15
+Pongal|ven khara pongal|bowl|250|v|ric 42,moo 22,ghe 12,cas 5
+Dal tadka|toor arhar dal fry yellow lentil|bowl|200|v|tur 42,oil 5,ghe 2,oni 15,tom 20
+Dal fry|lentil|bowl|200|v|tur 42,oil 8,oni 25,tom 25
+Dal makhani|black urad butter|bowl|200|v|ura 34,raj 6,but 10,crm 18,tom 40,oni 10
+Moong dal|yellow green gram lentil|bowl|200|v|moo 40,ghe 4,tom 15
+Masoor dal|red lentil|bowl|200|v|mas 40,oil 5,oni 15,tom 20
+Chana dal|split bengal gram|bowl|200|v|chd 42,oil 6,oni 15,tom 15
+Panchmel dal|mixed dal|bowl|200|v|tur 14,moo 14,chd 14,ghe 6
+Dal palak|spinach lentil|bowl|210|v|tur 36,spi 60,oil 6
+Dal dhokli|gujarati|bowl|300|v|tur 28,atta 32,oil 6,pnt 5,jag 4
+Sambar|sambhar|bowl|200|v|tur 22,oil 4,car 20,bea 15,oni 20,tom 20,tam 3
+Rasam|charu|bowl|200|v|tur 6,oil 3,tom 40,tam 4
+Kadhi pakora|kadhi pakoda punjabi|bowl|230|v|crd 90,bes 28,oil 13,oni 15
+Gujarati kadhi||bowl|200|v|crd 90,bes 8,ghe 3,jag 4
+Rajma masala|kidney beans curry|bowl|200|v|raj 40,oil 8,oni 30,tom 45
+Chole|chhole chana masala chickpea curry|bowl|200|v|cha 42,oil 9,oni 30,tom 40
+Kala chana curry|black chickpea|bowl|200|v|cha 42,oil 8,oni 25,tom 30
+Lobia curry|black eyed peas chawli|bowl|200|v|bep 40,oil 7,oni 25,tom 30
+Matki usal|moth bean sprouts misal|bowl|200|v|moo 42,oil 9,oni 25,coc 8
+Paneer butter masala|paneer makhani butter paneer|bowl|220|v|pan 90,but 10,oil 5,crm 22,tom 90,oni 25,cas 10,sug 3
+Shahi paneer||bowl|220|v|pan 90,oil 9,crm 25,cas 14,oni 45,crd 20,sug 3
+Palak paneer|spinach cottage cheese|bowl|220|v|pan 80,spi 130,oil 8,crm 8,oni 25
+Matar paneer|peas mutter|bowl|220|v|pan 70,pea 50,oil 9,tom 55,oni 30
+Kadai paneer|karahi|bowl|220|v|pan 90,oil 11,cap 40,tom 60,oni 40
+Paneer bhurji|scrambled cottage cheese|bowl|170|v|pan 100,oil 8,oni 30,tom 30,cap 15
+Paneer tikka|grilled tandoori|plate, 6 pieces|190|v|pan 130,crd 25,oil 7,cap 25,oni 20
+Chilli paneer|chinese dry|plate|230|v|pan 110,oil 18,cof 12,cap 35,oni 30,soyc 8
+Malai kofta||bowl, 2 koftas|260|v|pan 60,pot 45,cof 6,oil 16,crm 25,cas 12,tom 60,oni 25
+Paneer|cottage cheese raw|piece, 100 g|100|v|pan 100
+Tofu bhurji|scramble|bowl|180|v|tof 130,oil 7,oni 30,tom 25
+Tofu stir fry||bowl|230|v|tof 130,oil 8,cap 30,brc 40,soyc 8
+Soya chunks curry|nutrela meal maker|bowl|220|v|soy 40,oil 8,oni 30,tom 40
+Soya chunks, boiled|nutrela meal maker nuggets|50 g dry weight|140|v|soy 50
+Aloo gobi|potato cauliflower|bowl|180|v|pot 85,cau 85,oil 8,oni 15,tom 15
+Aloo matar|potato peas|bowl|200|v|pot 85,pea 45,oil 8,oni 20,tom 35
+Dum aloo|potato curry|bowl|210|v|pot 130,oil 11,crd 30,oni 25,cas 5
+Jeera aloo|cumin potato|bowl|150|v|pot 145,oil 9
+Aloo curry|potato sabzi bhaji|bowl|200|v|pot 130,oil 8,oni 20,tom 25
+Bhindi fry|okra masala ladyfinger|bowl|140|v|okr 150,oil 10,oni 25
+Baingan bharta|eggplant brinjal aubergine|bowl|180|v|brj 180,oil 9,oni 25,tom 30
+Mixed vegetable curry|mix veg sabzi|bowl|190|v|pot 35,car 35,pea 30,bea 30,cau 40,oil 8,oni 20,tom 25
+Cabbage sabzi|patta gobhi poriyal|bowl|150|v|cab 150,oil 6,pea 10
+Beans poriyal|thoran green beans|bowl|140|v|bea 130,oil 5,coc 12
+Lauki sabzi|bottle gourd ghiya dudhi|bowl|180|v|lau 170,oil 6,tom 20
+Tinda sabzi|round gourd|bowl|170|v|lau 160,oil 7,oni 20
+Karela fry|bitter gourd|bowl|120|v|krl 130,oil 10,oni 20
+Methi aloo|fenugreek potato|bowl|160|v|pot 90,spi 60,oil 8
+Sarson ka saag|mustard greens|bowl|220|v|spi 200,ghe 10,cmf 6
+Palak sabzi|spinach|bowl|170|v|spi 190,oil 7,oni 15
+Pumpkin sabzi|kaddu|bowl|170|v|pum 160,oil 7
+Mushroom masala|curry|bowl|200|v|mus 130,oil 9,oni 35,tom 45
+Mushroom matar||bowl|200|v|mus 90,pea 45,oil 9,oni 25,tom 35
+Avial|kerala mixed vegetable coconut|bowl|200|v|car 30,bea 30,pum 40,pot 30,coc 25,crd 30,oil 4
+Veg korma|kurma|bowl|210|v|pot 40,car 30,pea 25,bea 25,coc 18,cas 8,oil 8,crd 20
+Undhiyu|gujarati|bowl|200|v|pot 60,brj 30,bea 40,pea 25,oil 14,bes 10,coc 8
+Navratan korma||bowl|220|v|pan 30,pea 25,car 25,bea 20,crm 25,cas 12,ras 8,oil 8
+Sev tameta|sev tamatar|bowl|180|v|tom 110,oni 25,oil 7,bes 18
+Butter chicken|murgh makhani|bowl|240|n|cht 130,but 11,oil 5,crm 25,tom 90,cas 8,crd 15
+Chicken curry|murgh masala|bowl|240|n|cht 140,oil 11,oni 45,tom 45
+Chicken tikka masala||bowl|240|n|chb 130,oil 9,crm 22,tom 80,oni 35,crd 20
+Kadai chicken|karahi|bowl|230|n|cht 140,oil 12,cap 30,tom 60,oni 40
+Chicken korma||bowl|240|n|cht 135,oil 11,crd 35,cas 14,oni 45
+Chicken chettinad||bowl|230|n|cht 140,oil 12,coc 15,oni 45,tom 25
+Chicken do pyaza||bowl|230|n|cht 140,oil 11,oni 90,tom 30
+Palak chicken|saag spinach|bowl|230|n|cht 130,spi 90,oil 9,oni 25
+Chicken stew|ishtu kerala|bowl|250|n|cht 110,ccm 60,pot 45,car 25,oil 5
+Tandoori chicken||leg piece|110|n|chl 135,crd 15,oil 3
+Chicken tikka|grilled boneless|plate, 6 pieces|170|n|chb 200,crd 25,oil 6
+Malai chicken tikka|reshmi|plate, 6 pieces|180|n|chb 200,crm 22,ched 12,crd 15,cas 5
+Chicken seekh kebab|kabab|piece|60|n|cht 65,oil 3,oni 8
+Mutton seekh kebab|kabab|piece|60|n|mut 65,ghe 4,oni 8
+Chicken 65|fried spicy|plate|170|n|cht 160,cof 14,egg 10,oil 14
+Chilli chicken|chinese dry gravy|plate|240|n|cht 150,cof 14,oil 17,cap 30,oni 30,soyc 8
+Chicken lollipop|drums of heaven|plate, 4 pieces|180|n|cht 160,mai 12,cof 10,egg 10,oil 16
+Chicken manchurian|gravy|bowl|240|n|cht 130,cof 14,oil 15,oni 25,cap 20,soyc 8
+Fried chicken|crispy kfc style|piece|120|n|chl 105,mai 14,oil 11
+Chicken breast, grilled|boneless cooked|piece, 150 g cooked|150|n|chb 205,oil 3
+Chicken breast, boiled|boneless cooked|100 g cooked|100|n|chb 137
+Chicken popcorn|bites nuggets|plate|130|n|chb 95,mai 20,bcr 10,oil 13
+Chicken nuggets||piece|18|n|chb 11,mai 3,oil 2.6
+Chicken wings|buffalo|piece|34|n|wng 42,oil 1
+Mutton curry|goat rogan josh lamb gosht|bowl|240|n|mut 150,oil 14,oni 50,tom 40,crd 15
+Mutton keema|minced goat lamb kheema|bowl|200|n|mut 150,oil 12,oni 40,tom 35,pea 20
+Mutton korma|goat|bowl|240|n|mut 145,ghe 15,crd 35,cas 12,oni 45
+Laal maas|rajasthani mutton|bowl|240|n|mut 155,ghe 17,crd 30,oni 35
+Nihari|beef mutton stew|bowl|280|n|mut 160,ghe 15,atta 8
+Beef curry|kerala|bowl|230|n|bef 140,oil 11,oni 45,coc 10
+Pork curry|coorg pandi goan vindaloo|bowl|230|n|prk 140,oil 7,oni 40
+Fish curry|macher jhol meen|bowl|240|n|fis 140,oil 9,oni 30,tom 45
+Fish curry with coconut|goan kerala meen moilee|bowl|250|n|fis 140,ccm 55,oil 7,oni 30
+Fish fry|tawa rava|piece|100|n|fis 110,suj 8,oil 8
+Amritsari fish|fried pakora|plate|180|n|fis 160,bes 25,oil 17
+Fish and chips||plate|380|n|fis 170,mai 35,oil 32,pot 210
+Grilled fish||piece, 150 g|150|n|fis 185,oil 5
+Tandoori fish tikka||plate, 6 pieces|170|n|fis 190,crd 25,oil 6
+Prawn curry|shrimp|bowl|230|n|prw 130,oil 9,ccm 40,oni 35
+Prawn masala fry|shrimp|bowl|170|n|prw 150,oil 11,oni 40
+Crab curry||bowl|230|n|crb 110,oil 9,coc 15,oni 35
+Tuna, canned||small can, 95 g|95|n|tun 95
+Boiled egg|anda hard boiled|egg|50|e|egg 50
+Egg white|boiled|egg white|33|e|egw 33
+Fried egg|sunny side up|egg|50|e|egg 50,oil 4
+Omelette, 2 eggs|masala omelet omlette|omelette|130|e|egg 100,oil 6,oni 15,tom 10
+Cheese omelette, 2 eggs|omelet|omelette|150|e|egg 100,but 6,ched 25
+Egg white omelette, 3 whites||omelette|120|e|egw 100,oil 4,oni 15
+Egg bhurji, 2 eggs|scrambled anda|bowl|150|e|egg 100,oil 7,oni 25,tom 20
+Scrambled eggs, 2 eggs||bowl|120|e|egg 100,but 6,mlk 15
+Egg curry, 2 eggs|anda masala|bowl|240|e|egg 100,oil 11,oni 45,tom 50
+Egg roll|kolkata anda|roll|170|e|mai 55,egg 50,oil 14,oni 20
+Bread omelette||plate|190|e|egg 100,wbd 56,oil 7,oni 12
+French toast||slice|75|e|wbd 28,egg 25,mlk 20,but 4,sug 4
+Idli|idly|idli|40|v|ric 9,ura 4
+Rava idli|sooji|idli|60|v|suj 20,crd 20,oil 2
+Plain dosa|sada dosai|dosa|90|v|ric 30,ura 10,oil 5
+Masala dosa|potato dosai|dosa|180|v|ric 32,ura 11,oil 10,pot 65,oni 15
+Mysore masala dosa||dosa|200|v|ric 32,ura 11,but 9,oil 6,pot 65,oni 15,coc 8
+Ghee roast dosa||dosa|95|v|ric 32,ura 11,ghe 13
+Rava dosa|sooji|dosa|110|v|suj 20,ric 18,mai 8,oil 9
+Set dosa||dosa|70|v|ric 22,ura 6,oil 3
+Neer dosa||dosa|45|v|ric 17,oil 1.5
+Egg dosa||dosa|140|e|ric 30,ura 10,oil 6,egg 50
+Pesarattu|moong dosa|dosa|100|v|moo 38,oil 5
+Uttapam|onion uthappam|uttapam|150|v|ric 38,ura 13,oil 7,oni 30,tom 15
+Appam|palappam|appam|70|v|ric 27,ccm 12
+Medu vada|vadai urad|vada|50|v|ura 20,oil 8
+Masala vada|parippu vadai dal|vada|40|v|chd 17,oil 6,oni 6
+Coconut chutney||2 tablespoons|40|v|coc 22,oil 2,chd 3
+Green chutney|mint coriander pudina|tablespoon|15|v|spi 12
+Tomato chutney||2 tablespoons|40|v|tom 45,oil 3,oni 10
+Peanut chutney||2 tablespoons|40|v|pnt 16,oil 2
+Poha|flattened rice kanda pohe aval|plate|200|v|ric 58,oil 8,pnt 8,oni 25,pot 15
+Upma|rava uppittu|plate|220|v|suj 52,oil 9,oni 25,pea 10
+Vermicelli upma|semiya sevai|plate|220|v|pas 55,oil 9,oni 25,car 15,pea 10
+Sabudana khichdi|sago tapioca|plate|200|v|tap 62,pnt 18,oil 10,pot 35
+Sabudana vada|sago|vada|55|v|tap 18,pot 18,pnt 6,oil 8
+Besan chilla|cheela gram flour pancake|chilla|80|v|bes 32,oil 5,oni 10
+Moong dal chilla|cheela|chilla|80|v|moo 32,oil 5
+Dalia|broken wheat porridge namkeen|bowl|250|v|bul 45,oil 5,pea 15,car 15
+Sweet dalia|broken wheat milk|bowl|250|v|bul 35,mlk 150,sug 12
+Daliya khichdi||bowl|270|v|bul 30,moo 20,ghe 6,car 15,pea 15
+Oats with milk|porridge oatmeal|bowl|250|v|oat 40,mlk 200
+Oats with water|porridge oatmeal|bowl|240|v|oat 40
+Masala oats|savoury|bowl|230|v|oat 40,oil 5,oni 15,car 15,pea 10
+Overnight oats|peanut butter banana|jar|320|v|oat 45,mlk 150,crd 40,ban 50,pnb 15
+Muesli with milk||bowl|240|v|mue 45,mlk 190
+Cornflakes with milk|cereal|bowl|220|v|cfl 30,mlk 190
+Dhokla|khaman|piece|35|v|bes 13,oil 2,sug 1.5
+Khandvi||plate, 6 pieces|120|v|bes 28,crd 60,oil 7,coc 4
+Handvo||piece|100|v|ric 20,chd 14,lau 30,crd 15,oil 8
+Pav bhaji|2 pav|plate|360|v|bun 90,pot 110,pea 25,cau 30,tom 50,but 22
+Pav|bun ladi|pav|45|v|bun 45
+Vada pav|batata|piece|150|v|bun 50,pot 60,bes 14,oil 12
+Batata vada|bonda aloo|vada|60|v|pot 45,bes 11,oil 8
+Misal pav|2 pav|plate|360|v|bun 90,moo 40,oil 14,oni 25,bes 12
+Dabeli||piece|130|v|bun 50,pot 45,pnt 10,but 6,sug 4
+Samosa|singara aloo|samosa|90|v|mai 24,pot 42,pea 6,oil 13
+Kachori|khasta dal|kachori|60|v|mai 26,moo 8,oil 15
+Pakora|pakoda bhajiya onion fritters|plate, 6 pieces|120|v|bes 38,oni 60,oil 20
+Paneer pakora|pakoda|piece|50|v|pan 25,bes 10,oil 6
+Bread pakora|pakoda|piece|120|v|wbd 35,pot 35,bes 18,oil 14
+Mirchi bajji|chilli bhaji|piece|55|v|cap 25,bes 14,oil 7
+Aloo tikki|potato cutlet|tikki|70|v|pot 62,cof 4,oil 7
+Aloo tikki chaat||plate|230|v|pot 125,oil 14,crd 40,cha 12,sug 6,bes 6
+Papdi chaat||plate|200|v|mai 26,oil 12,pot 45,crd 60,cha 10,sug 8,bes 6
+Dahi vada|dahi bhalla|plate, 2 vadas|200|v|ura 32,oil 10,crd 95,sug 6
+Dahi puri||plate, 6 pieces|190|v|suj 20,oil 9,pot 45,crd 60,bes 6,sug 8
+Pani puri|golgappa puchka gol gappe|plate, 6 pieces|180|v|suj 20,oil 8,pot 45,cha 8,sug 5
+Bhel puri||plate|150|v|puf 26,bes 13,oil 6,pot 30,oni 15,sug 8,pnt 5
+Sev puri||plate, 6 pieces|170|v|mai 20,oil 13,pot 45,bes 14,oni 15,sug 8
+Ragda pattice||plate|260|v|pot 100,cha 32,oil 11,oni 15,sug 6
+Chole bhature|2 bhature|plate|390|v|mai 100,crd 20,oil 37,cha 42,oni 30,tom 40
+Chole kulche|2 kulche|plate|350|v|mai 95,oil 14,cha 42,oni 20,tom 25
+Puri sabzi|4 puris aloo|plate|290|v|atta 68,oil 27,pot 120,tom 20
+Rajma chawal|thali rice|plate|380|v|ric 63,raj 40,oil 8,oni 30,tom 45
+Dal chawal|thali rice|plate|380|v|ric 63,tur 42,oil 5,ghe 2,oni 15,tom 20
+Kadhi chawal|thali rice|plate|400|v|ric 63,crd 90,bes 28,oil 13
+Veg thali|2 roti dal rice sabzi curd|plate|650|v|atta 60,ric 42,tur 32,oil 14,pot 40,cau 40,pea 20,crd 90
+Paneer thali|2 roti dal rice paneer|plate|700|v|atta 60,ric 42,tur 32,oil 12,pan 80,but 5,crm 12,tom 60,crd 90
+Chicken thali|2 roti dal rice chicken curry|plate|720|n|atta 60,ric 42,tur 32,oil 16,cht 130,oni 40,tom 40,crd 60
+Litti chokha|bihari|plate, 2 litti|320|v|atta 80,csa 40,ghe 14,brj 60,pot 60
+Dal baati churma|rajasthani|plate|420|v|atta 105,suj 12,ghe 34,tur 38,sug 14
+Sattu drink|sharbat|glass|300|v|csa 30
+Papad, roasted|papadum|papad|10|v|ura 11
+Papad, fried|papadum|papad|15|v|ura 11,oil 4
+Achar|pickle mango lime|teaspoon|10|v|oil 2.5,mng 6
+Boondi raita||bowl|150|v|crd 130,bes 8,oil 3
+Cucumber raita|kheera|bowl|150|v|crd 115,cuc 40
+Curd|dahi yogurt plain|bowl|150|v|crd 150
+Hung curd||bowl|100|v|grk 100
+Greek yogurt|plain|cup|100|v|grk 100
+Kachumber salad|onion tomato cucumber|bowl|130|v|cuc 60,tom 45,oni 25
+Green salad||bowl|130|v|let 50,cuc 45,tom 35
+Sprouts salad|moong chaat|bowl|150|v|mos 110,oni 15,tom 20,cuc 10
+Chana chaat|chickpea salad|bowl|170|v|cha 42,oni 20,tom 25,pot 20
+Fruit chaat|salad|bowl|200|v|app 60,ban 60,pap 45,org 35
+Corn chaat|masala sweet corn bhutta|cup|150|v|crn 135,but 6
+Roasted chana|bhuna|handful, 30 g|30|v|cha 31
+Makhana, roasted|fox nuts lotus seeds|bowl, 25 g|25|v|puf 21,ghe 3
+Namkeen mixture|chivda bhujia|bowl, 30 g|30|v|bes 14,oil 10,pnt 4,ric 4
+Bhujia sev||bowl, 30 g|30|v|bes 18,oil 11
+Murukku|chakli|piece|15|v|ric 8,ura 2,oil 4.5
+Mathri||piece|15|v|mai 9,oil 5
+Banana chips||bowl, 30 g|30|v|bch 30
+Potato chips|lays wafers crisps|small packet, 30 g|30|v|pch 30
+Tea with milk and sugar|chai|cup|150|v|mlk 60,sug 8
+Tea with milk, no sugar|chai|cup|150|v|mlk 60
+Green tea|black tea no sugar|cup|200|v|wat 200
+Coffee with milk and sugar||cup|150|v|mlk 90,sug 8
+Black coffee|americano espresso|cup|200|v|cfe 200
+Filter coffee|south indian kaapi|cup|130|v|mlk 90,sug 8
+Cold coffee|iced frappe shake|glass|300|v|mlk 210,sug 18,ice 35
+Cappuccino|cafe latte|cup|240|v|mlk 180
+Latte||cup|300|v|mlk 260
+Sweet lassi||glass|300|v|crd 190,sug 22
+Salted lassi|namkeen|glass|300|v|crd 180
+Mango lassi||glass|300|v|crd 160,mng 90,sug 15
+Chaas|buttermilk mattha|glass|250|v|crd 70
+Milk, full cream|whole doodh|glass|250|v|mlk 250
+Milk, toned|2% doodh|glass|250|v|tmk 250
+Milk, skimmed|double toned fat free doodh|glass|250|v|smk 250
+Haldi doodh|turmeric golden milk|glass|250|v|mlk 240,sug 5
+Badam milk|almond|glass|250|v|mlk 230,alm 10,sug 14
+Hot chocolate||cup|250|v|mlk 220,cco 10,sug 15
+Banana shake|milkshake|glass|320|v|mlk 200,ban 110,sug 8
+Mango shake|milkshake|glass|320|v|mlk 200,mng 110,sug 12
+Chocolate shake|milkshake|glass|320|v|mlk 200,ice 60,cho 15,sug 8
+Protein shake with water|whey scoop|scoop, 30 g|280|v|whe 30
+Protein shake with milk|whey scoop|glass|290|v|whe 30,mlk 250
+Peanut butter banana shake|smoothie|glass|340|v|mlk 220,ban 110,pnb 25
+Whey protein powder|scoop|scoop, 30 g|30|v|whe 30
+Coconut water|nariyal pani|glass|250|v|ccw 250
+Lemon water with sugar|nimbu pani shikanji lemonade|glass|250|v|sug 18
+Sugarcane juice|ganna|glass|250|v|sug 33
+Orange juice|fresh|glass|250|v|orj 250
+Cola|coke pepsi soft drink|can, 300 ml|300|v|sug 32
+Jaljeera||glass|250|v|sug 6
+Gulab jamun||piece|50|v|kho 13,mai 5,ghe 5,sug 20
+Rasgulla|rosogolla|piece|60|v|pan 16,sug 19
+Rasmalai||piece|75|v|pan 20,mlk 45,sug 12
+Jalebi||piece|40|v|mai 13,ghe 6,sug 17
+Kaju katli|barfi|piece|12|v|cas 6,sug 5
+Besan ladoo|laddu|ladoo|35|v|bes 13,ghe 9,sug 12
+Motichoor ladoo|boondi laddu|ladoo|40|v|bes 11,ghe 9,sug 17
+Coconut ladoo|nariyal|ladoo|30|v|coc 18,sug 9,mlk 8
+Til ladoo|sesame chikki|ladoo|20|v|ses 9,jag 9
+Peanut chikki|gajak|piece|25|v|pnt 14,jag 11
+Milk barfi|burfi peda khoya|piece|30|v|kho 16,sug 11,ghe 1
+Mysore pak||piece|35|v|bes 8,ghe 15,sug 13
+Soan papdi||piece|25|v|bes 5,mai 4,ghe 6,sug 9
+Gajar halwa|carrot|bowl|130|v|car 130,mlk 100,sug 22,ghe 10,cas 4
+Sooji halwa|suji sheera kesari|bowl|130|v|suj 32,ghe 17,sug 30
+Moong dal halwa||bowl|120|v|moo 30,ghe 24,sug 32,mlk 30
+Kheer|payasam rice|bowl|180|v|mlk 220,ric 14,sug 20,cas 4
+Semiya payasam|vermicelli kheer|bowl|180|v|mlk 180,pas 16,sug 20,ghe 4
+Shrikhand||bowl|120|v|grk 85,sug 28
+Mishti doi|sweet curd|cup|100|v|crd 90,sug 14
+Kulfi|malai|piece|80|v|mlk 120,sug 11,crm 8
+Rabri||bowl|120|v|mlk 260,sug 16
+Falooda||glass|350|v|mlk 200,pas 14,sug 24,ice 45
+Modak|steamed|modak|45|v|ric 14,coc 12,jag 11
+Puran poli|holige bobbatlu|poli|90|v|mai 24,chd 20,jag 22,ghe 6
+Ice cream|vanilla|scoop|65|v|ice 65
+White sauce pasta|alfredo creamy bechamel penne|plate|320|v|pas 85,mlk 140,mai 9,but 14,ched 20,cap 15,crn 15
+White sauce pasta with chicken|alfredo creamy penne|plate|380|n|pas 85,mlk 140,mai 9,but 14,ched 20,chb 90
+Red sauce pasta|arrabbiata tomato penne|plate|310|v|pas 85,oil 12,tom 150,oni 25,moz 15
+Pink sauce pasta|creamy tomato|plate|320|v|pas 85,oil 9,tom 90,crm 30,mlk 40,moz 15
+Pesto pasta|basil|plate|290|v|pas 85,oil 20,alm 10,prm 14
+Mac and cheese|macaroni|bowl|280|v|pas 75,mlk 120,mai 7,but 12,ched 45
+Masala macaroni|indian pasta|plate|280|v|pas 75,oil 10,oni 30,tom 45,pea 15,cap 15
+Spaghetti bolognese|meat sauce|plate|380|n|pas 85,bef 90,oil 9,tom 110,oni 25
+Chicken pasta||plate|370|n|pas 85,chb 90,oil 12,tom 90,moz 15
+Lasagne, vegetable|lasagna|piece|300|v|pas 45,mlk 90,mai 6,but 9,moz 45,tom 80,spi 40,oil 5
+Lasagne, meat|lasagna|piece|320|n|pas 45,bef 80,mlk 80,mai 6,but 8,moz 45,tom 80
+Instant noodles|maggi 2 minute masala ramen|packet, 70 g dry|270|v|rmn 70
+Veg maggi|vegetable instant noodles|bowl|310|v|rmn 70,oil 5,pea 15,car 15,oni 15
+Egg maggi|instant noodles|bowl|330|e|rmn 70,egg 50,oil 5
+Cheese maggi|instant noodles|bowl|300|v|rmn 70,ched 25,but 5
+Veg hakka noodles|chow mein chowmein vegetable|plate|300|v|pas 80,oil 14,cab 35,car 25,cap 20,soyc 8
+Egg noodles|hakka chow mein|plate|330|e|pas 80,oil 14,egg 50,cab 30,car 20
+Chicken noodles|hakka chow mein chowmein|plate|350|n|pas 80,oil 14,chb 70,cab 30,car 20
+Schezwan noodles|szechuan|plate|310|v|pas 80,oil 18,cab 30,car 20,cap 20
+Veg fried rice|vegetable|plate|300|v|ric 82,oil 13,car 25,bea 20,cab 15,soyc 6
+Egg fried rice||plate|330|e|ric 82,oil 13,egg 55,car 20,bea 15
+Chicken fried rice||plate|350|n|ric 82,oil 13,chb 70,egg 20,car 20,bea 15
+Schezwan fried rice|szechuan|plate|310|v|ric 82,oil 17,car 25,bea 20
+Paneer fried rice||plate|340|v|ric 82,oil 13,pan 60,car 20,bea 15
+Veg manchurian|gobi gravy|bowl, 5 pieces|230|v|cab 90,car 25,mai 18,cof 14,oil 17,soyc 8
+Gobi manchurian|cauliflower|plate|210|v|cau 130,mai 18,cof 14,oil 19,soyc 8
+Veg spring roll||roll|65|v|mai 18,cab 25,car 10,oil 7
+Veg momos, steamed|dumplings|plate, 6 pieces|170|v|mai 45,cab 60,car 20,oni 15,oil 4
+Paneer momos, steamed|dumplings|plate, 6 pieces|180|v|mai 45,pan 50,oni 20,cab 20,oil 4
+Chicken momos, steamed|dumplings|plate, 6 pieces|190|n|mai 45,cht 85,oni 20,oil 4
+Veg momos, fried|dumplings|plate, 6 pieces|180|v|mai 45,cab 60,car 20,oni 15,oil 16
+Chicken momos, fried|dumplings|plate, 6 pieces|195|n|mai 45,cht 85,oni 20,oil 16
+Manchow soup||bowl|250|v|cab 20,car 15,cof 6,oil 5,pas 8
+Hot and sour soup|veg|bowl|250|v|cab 15,car 15,mus 15,cof 7,oil 3
+Sweet corn soup|veg|bowl|250|v|crn 55,cof 7,but 3
+Chicken soup|clear|bowl|250|n|chb 45,car 15,oni 10,oil 2
+Tomato soup||bowl|250|v|tom 170,but 5,cof 5,crm 6,sug 4
+Lentil soup|shorba dal|bowl|250|v|mas 30,oil 4,oni 10,car 15
+Thai green curry|veg|bowl|260|v|ccm 110,brc 40,car 25,bea 25,tof 40,oil 5
+Thai green curry with chicken||bowl|280|n|ccm 110,cht 100,bea 30,oil 5
+Pad thai|noodles chicken|plate|340|n|ric 65,oil 14,egg 40,chb 60,pnt 12,sug 8
+Ramen|noodle soup chicken|bowl|550|n|pas 80,cht 70,egg 50,oil 8
+Sushi roll|maki|8 pieces|210|n|ric 55,slm 45,cuc 20,sug 4
+Margherita pizza|cheese|slice, medium|85|v|piz 50,moz 24,tom 18,oil 2
+Farmhouse pizza|veg vegetable|slice, medium|100|v|piz 50,moz 23,tom 15,cap 10,oni 10,oil 2
+Paneer pizza||slice, medium|105|v|piz 50,moz 22,pan 18,tom 15,oil 2
+Chicken pizza||slice, medium|105|n|piz 50,moz 22,chb 20,tom 15,oil 2
+Pepperoni pizza||slice, medium|95|n|piz 50,moz 24,pep 12,tom 15
+Veg burger|mcaloo tikki aloo|burger|170|v|bun 60,pot 60,pea 8,oil 10,may 10,let 10
+Paneer burger||burger|190|v|bun 60,pan 60,mai 8,oil 9,may 12,let 10
+Chicken burger|crispy zinger|burger|200|n|bun 60,chb 75,mai 12,oil 13,may 14,let 10
+Grilled chicken burger||burger|190|n|bun 60,chb 95,oil 4,may 10,let 10
+Beef burger|hamburger|burger|200|n|bun 60,bef 100,ched 18,let 10,ktc 10
+French fries|chips finger|medium, 115 g|115|v|frf 115
+Peri peri fries||medium, 115 g|117|v|frf 115
+Potato wedges||plate|150|v|pot 165,oil 12
+Veg sandwich|vegetable cucumber tomato|sandwich|140|v|wbd 60,but 8,cuc 30,tom 30
+Grilled cheese sandwich||sandwich|130|v|wbd 60,but 10,ched 40
+Veg grilled sandwich|bombay|sandwich|190|v|wbd 60,but 12,pot 45,ched 20,cap 15,oni 10
+Paneer sandwich||sandwich|180|v|wbd 60,pan 60,but 7,oni 15,cap 15
+Chicken sandwich||sandwich|180|n|wbd 60,chb 80,may 14,let 12
+Egg sandwich||sandwich|160|e|wbd 60,egg 75,may 12
+Club sandwich|chicken|sandwich|260|n|wbd 90,chb 70,egg 40,may 18,ched 15,let 15
+Peanut butter sandwich|toast|sandwich|92|v|brb 60,pnb 32
+Peanut butter toast||slice|46|v|brb 30,pnb 16
+Bread and butter|toast|slice|36|v|wbd 29,but 7
+Brown bread|whole wheat toast|slice|30|v|brb 30
+White bread|toast|slice|28|v|wbd 28
+Multigrain bread|toast|slice|32|v|mgb 32
+Avocado toast||slice|85|v|brb 32,avo 50,oil 2
+Veg wrap|kathi roll frankie|roll|190|v|atta 45,oil 10,cap 25,oni 25,pot 40,cab 20
+Paneer kathi roll|frankie wrap|roll|210|v|mai 50,oil 12,pan 65,oni 25,cap 20
+Chicken kathi roll|frankie wrap shawarma|roll|220|n|mai 50,oil 12,cht 80,oni 25
+Chicken shawarma|roll wrap|roll|240|n|mai 55,cht 95,oil 8,may 20,cab 15
+Falafel wrap||wrap|230|v|mai 50,cha 28,oil 16,ses 8,let 20,tom 20
+Hummus||2 tablespoons|40|v|cha 9,ses 5,oil 4
+Burrito, chicken||burrito|320|n|mai 55,ric 25,chb 80,raj 16,ched 20,oil 8,tom 25
+Burrito bowl, veg|rajma rice|bowl|350|v|ric 45,raj 35,crn 30,tom 35,avo 35,ched 15,oil 5
+Tacos, chicken|mexican|taco|100|n|cmf 18,chb 40,ched 8,oil 3,tom 12
+Nachos with cheese||plate|150|v|nac 65,ched 35,tom 20
+Quesadilla, cheese||piece|140|v|mai 50,ched 45,oil 6,cap 15
+Caesar salad with chicken||bowl|260|n|let 110,chb 90,prm 10,may 22,wbd 15
+Greek salad||bowl|230|v|cuc 70,tom 70,oni 15,fet 35,oil 9
+Paneer salad||bowl|230|v|pan 80,cuc 50,tom 45,let 40,oil 4
+Chicken salad|grilled|bowl|280|n|chb 130,let 60,cuc 45,tom 45,oil 6
+Pasta salad||bowl|220|v|pas 50,may 18,cap 20,crn 20,cuc 20
+Quinoa salad||bowl|220|v|qui 45,cuc 40,tom 40,oil 7,cha 12
+Coleslaw||bowl|120|v|cab 90,car 15,may 18,sug 4
+Mashed potatoes||bowl|200|v|pot 185,but 9,mlk 25
+Boiled potato|aloo|medium|140|v|pot 143
+Baked sweet potato|shakarkandi boiled|medium|130|v|swp 145
+Boiled sweet corn|bhutta cob|cob|100|v|crn 100
+Boiled chana|chickpeas|bowl|150|v|cha 55
+Boiled rajma|kidney beans|bowl|150|v|raj 52
+Boiled moong|green gram|bowl|150|v|moo 50
+Boiled vegetables|steamed|bowl|180|v|brc 50,car 45,bea 45,cau 50
+Sauteed vegetables|stir fry|bowl|180|v|brc 50,car 40,cap 35,mus 40,oil 8
+Pancakes|american|pancake|55|e|mai 20,mlk 22,egg 8,sug 3,but 3
+Pancakes with syrup, 3|maple|plate|205|e|mai 60,mlk 66,egg 24,sug 32,but 12
+Waffle||waffle|90|e|mai 32,mlk 35,egg 14,but 11,sug 6
+Protein pancakes|oats banana egg|plate|230|e|oat 40,ban 80,egg 50,whe 20,oil 4
+Croissant||croissant|60|e|crs 60
+Doughnut|donut glazed|doughnut|60|e|dnt 60
+Chocolate cake|pastry slice|slice|90|e|cck 90
+Black forest pastry|cake|slice|100|e|mai 18,sug 26,egg 14,crm 28,cho 8,oil 5
+Cheesecake||slice|110|e|csc 110
+Brownie||piece|55|e|brw 55
+Muffin|cupcake|muffin|80|e|mai 30,sug 20,egg 14,oil 12,mlk 14
+Chocolate chip cookie||cookie|16|e|cck2 16
+Marie biscuit||biscuit|5.5|v|mai 4,sug 1.2,oil .7
+Glucose biscuit|parle g|biscuit|5.5|v|mai 3.9,sug 1.4,oil .7
+Cream biscuit|oreo bourbon|biscuit|11|v|mai 5.5,sug 4,oil 2.2
+Digestive biscuit||biscuit|15|v|atta 9,sug 3,oil 3
+Rusk|toast tea|piece|10|v|mai 7.6,sug 1.8,oil .8
+Dark chocolate||4 squares, 20 g|20|v|dch 20
+Milk chocolate|dairy milk|small bar, 25 g|25|v|cho 25
+Protein bar||bar, 60 g|60|v|whe 20,oat 12,pnb 10,hon 12,cho 6
+Granola||bowl, 50 g|50|v|grn 50
+Peanut butter||tablespoon|16|v|pnb 16
+Honey|shahad|tablespoon|21|v|hon 21
+Jaggery|gur|piece, 10 g|10|v|jag 10
+Sugar|cheeni|teaspoon|4|v|sug 4
+Ghee|clarified butter|teaspoon|5|v|ghe 5
+Butter|makhan amul|tablespoon|14|v|but 14
+Cooking oil|refined sunflower mustard|tablespoon|14|v|oil 14
+Olive oil||tablespoon|14|v|oil 14
+Mayonnaise|mayo|tablespoon|14|e|may 14
+Ketchup|tomato sauce|tablespoon|17|v|ktc 17
+Cheese slice|processed amul|slice|20|v|psc 20
+Almonds|badam|10 pieces|12|v|alm 12
+Cashews|kaju|10 pieces|15|v|cas 15
+Walnuts|akhrot|4 halves|8|v|wal 8
+Peanuts|moongphali groundnuts|handful, 30 g|30|v|pnt 30
+Pistachios|pista|20 pieces|14|v|pis 14
+Raisins|kishmish|tablespoon|10|v|ras 10
+Dates|khajur|date|8|v|dat 8
+Chia seeds||tablespoon|12|v|chi 12
+Flax seeds|alsi|tablespoon|10|v|flx 10
+Banana|kela|medium|118|v|ban 118
+Apple|seb|medium|180|v|app 180
+Mango|aam|cup, sliced|165|v|mng 165
+Orange|santra|medium|130|v|org 130
+Papaya|papita|bowl|150|v|pap 150
+Guava|amrood|medium|100|v|gua 100
+Watermelon|tarbooz|bowl|150|v|wml 150
+Muskmelon|kharbuja|bowl|150|v|mus2 150
+Grapes|angoor|bowl|100|v|grp 100
+Pomegranate|anar|half cup|90|v|pom 90
+Pineapple|ananas|bowl|150|v|pin 150
+Kiwi||fruit|70|v|kiw 70
+Pear|nashpati|medium|175|v|per 175
+Strawberries||bowl|150|v|str 150
+Chikoo|sapota sapodilla|medium|100|v|chk 100
+Litchi|lychee|10 fruits|100|v|lit 100
+Sweet lime|mosambi|medium|130|v|org 130
+Amla|gooseberry|fruit|40|v|aml 40
+Avocado||half|100|v|avo 100

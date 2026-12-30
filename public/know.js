@@ -189,7 +189,7 @@ site-report|Report someone or something|report abuse fake review harassment bloc
 site-owner|Your own gym’s page|own gym claim my gym owner page list gym||Open your gym’s page and press I run this gym. The team checks before handing the page over. If it isn’t listed yet, add it from Gyms.`.split('\n').map(l=>{const[id,t,k,s,x]=l.split('|');return{id:id.replace(/ /g,'-'),t,k,s:s?s.split(','):[],x:x.trim()}});
 /* Sections of the site: route|name|what it does|words people use */
 const SEC=`training|Training|Log a workout, see your lifts and weight on a graph, and open your plan|log workout sets reps weight graph progress body weight chart likhna plan routine
-eat|Eat|Food plans, healthy places, and a food log with calories and protein, by photo or by hand|food diet calories meal photo log khana calorie tracker protein target veg jain diet chart
+eat|Eat|Food plans, healthy places, and a food diary with calories, protein, carbs and fat, by search, photo or barcode|food diet barcode scan macros carbs fat calories meal photo log khana calorie tracker protein target veg jain diet chart
 gyms|Gyms|Find a gym on the map, compare true monthly cost, read and write reviews|gym near me map price fees review city location kahan jym
 finder|Find my gym|Say what you want in a sentence and get the closest gyms that fit|recommend suggest gym budget cheap best near me
 community|Community|Posts from members, lifts and reactions|feed post people share friends
