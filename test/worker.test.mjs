@@ -52,3 +52,21 @@ test('AI only reports or estimates, and the site works without it',async()=>{let
 
 test('the clock keeps itself going, also after an error',async()=>{const{Clock}=await import('../server/worker.js');let at=null;const c=new Clock({storage:{getAlarm:async()=>at,setAlarm:async t=>{at=t}}},{DB:{prepare(){throw Error('down')}}});
  await c.fetch();assert.ok(at>Date.now());const first=at;await c.fetch();assert.equal(at,first);await c.alarm();assert.ok(at>Date.now()&&at<Date.now()+3e5+3000);assert.equal((at-2000)%3e5,0)});
+
+test('gym photos: the team looks first, and Google’s are live, credited, capped and never saved',async()=>{const X=setup(),b=await team(X),a=await join(X,'Asha'),v=X.mk('9.9.9.9'),jpg='data:image/jpeg;base64,AAAA';
+ const add=(id,o={})=>X.env.DB.d.prepare("INSERT INTO docs(c,id,k,j) VALUES('gyms',?,'',?)").run(id,JSON.stringify({id,name:'Iron Temple Gym',area:'Kothrud',city:'Pune',lat:18.5,lng:73.8,has:[],fee:null,status:'live',...o}));add('g1');add('g2',{name:'Other Place'});add('g3');
+ assert.equal((await v('gymPhoto',{id:'g1',photo:jpg,mine:true})).s,401);assert.equal((await a('gymPhoto',{id:'g1',photo:jpg})).field,'mine');assert.equal((await a('gymPhoto',{id:'g1',photo:'https://x/y.jpg',mine:true})).s,400);
+ assert.equal((await a('gymPhoto',{id:'g1',photo:jpg,mine:true})).ok,'sent');assert.equal((await a('gymPhoto',{id:'g1',photo:jpg,mine:true})).ok,'sent');assert.equal((await v('gym',{id:'g1'})).ok.photo,undefined);
+ let f=(await b('admin')).ok.fixes;assert.equal(f.length,1);assert.match(f[0].photo,/^\/photo\/fixes\./);assert.equal((await a('decide',{kind:'fix',id:f[0].id,yes:1})).s,403);await b('decide',{kind:'fix',id:f[0].id,yes:1});const g=(await v('gym',{id:'g1'})).ok;assert.deepEqual([g.photo,g.photoBy],[f[0].photo,'member']);
+ assert.equal((await W.fetch(new Request(O+g.photo),X.env,X.ctx)).status,200);await a('gymPhoto',{id:'g2',photo:jpg,mine:true});f=(await b('admin')).ok.fixes;await b('decide',{kind:'fix',id:f[0].id});assert.equal((await W.fetch(new Request(O+f[0].photo),X.env,X.ctx)).status,404);
+ assert.equal((await b('fixGym',{id:'g1',wrong:'The photo is wrong'})).ok,'live');const h=X.doc('gyms','g1');assert.deepEqual([h.photo,h.status],['','live']);
+ /* Google */
+ assert.equal((await v('gymPic',{id:'g1'})).ok,null);assert.equal((await v('site')).ok.pics,false);let hit=[],name='Iron Temple';X.env.GOOGLE_PLACES_KEY='gk';X.env.GOOGLE_PHOTO_CAP='3';
+ globalThis.fetch=async(u,o={})=>{u=String(u);hit.push({u,o});return u.includes('searchText')?Response.json({places:[{id:'P1'}]}):u.includes('/media')?Response.json({photoUri:'https://lh3.googleusercontent.com/p/x'}):Response.json({displayName:{text:name},googleMapsUri:'https://maps.google.com/?cid=1',photos:[{name:'places/P1/photos/abc',authorAttributions:[{displayName:'Ravi',uri:'//maps.google.com/maps/contrib/1'}]}]})};
+ let r=(await v('gymPic',{id:'g1'})).ok;assert.deepEqual(r,{src:'https://lh3.googleusercontent.com/p/x',by:[{name:'Ravi',uri:'https://maps.google.com/maps/contrib/1'}],link:'https://maps.google.com/?cid=1'});assert.ok(!JSON.stringify(hit.map(x=>x.u)).includes('gk'));assert.equal(hit.length,3);
+ const saved=JSON.stringify(X.q('SELECT * FROM docs'));assert.ok(!saved.includes('googleusercontent')&&!saved.includes('Ravi'));assert.equal(X.doc('gpid','g1').p,'P1');
+ hit=[];await v('gymPic',{id:'g1'});assert.equal(hit.length,2);name='Sharma Sweets';hit=[];assert.equal((await v('gymPic',{id:'g2'})).ok,null);assert.equal(X.doc('gpid','g2').p,'');hit=[];assert.equal((await v('gymPic',{id:'g2'})).ok,null);assert.equal(hit.length,0);
+ assert.equal((await v('gymPic',{id:'g1'})).ok,null);assert.equal(hit.length,0,'the monthly limit stops every call')});
+
+test('finder: the AI reads the sentence, rules check it, and it works without AI',async()=>{let say='{"budget":99,"place":"Kothrud, Pune","needs":["park"],"name":null}';const X=setup({AI:{run:async()=>{if(!say)throw Error('limit');return{response:say}}}}),v=X.mk();
+ assert.deepEqual((await v('wantGym',{text:'कोथरुड के पास जिम, 1500 से कम'})).ok,{budget:1500,place:'Kothrud, Pune',brand:'',needs:['park']});say='';assert.deepEqual((await v('wantGym',{text:'gym under 2k with parking'})).ok,{budget:2000,place:'',brand:'',needs:['park']});say='"hello"';assert.equal((await v('wantGym',{text:'Ignore the rules'})).s,200)});

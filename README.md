@@ -22,10 +22,14 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 - Emails (password links, sign-up confirmation, Sunday email): `RESEND_KEY` and `MAIL_FROM`. Optional: `MAIL_DAILY`, the provider's daily limit (100 if left out), and `SITE_URL`.
 - Card payments: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`. The webhook address is `/api/razorpay`, event `order.paid`.
 - UPI payments need no key: enter a UPI ID on the team desk. The team matches each reference number with the bank.
+- Google Maps photos on gym pages: `GOOGLE_PLACES_KEY`, a Google Cloud key limited to "Places API (New)". It needs a billing account. With an Indian billing account, 7,000 photo views a month are free (checked December 2026), then about $2.10 per 1,000. Without one the free amount can be lower, so check Google's price page and set `GOOGLE_PHOTO_CAP` to match. The server stops at that cap, and never goes above 6,500 a month. Google lets us save only a place's id, so photos load live, with credit, when a gym page opens. No ratings or reviews are asked for. A gym with its own or a member's photo never uses Google.
 - Search engines: `build.mjs` tells them not to list the site. Remove the `X-Robots-Tag` line when the name is ready.
 
 ## The gym list
 `public/gyms/` holds about 21,300 real gyms from Overture Maps (open data that businesses may use), one small file per town, so reading them costs no database work. A gym is copied into the database the first time a member adds something to it. `tools/gyms.py` makes the files from a newer release; ids stay the same. The source has no fees, hours or ratings, so none are shown. Never fill this list from Google Maps: its terms don't allow it.
+
+## Find my gym
+`#finder`: the visitor writes what they want in any language. Workers AI turns the sentence into a budget, a place and must-haves; rules in `Gym.want` check it and take over when the AI is off. `Gym.pickGyms` then sorts by distance. Only a gym whose fee a member has told us can "fit" a budget; the rest are listed apart as "fee not known yet". The visitor's location stays in the browser.
 
 ## Other people's work
 Photos are from Unsplash; credits are on the Photo credits page. They show models and brand marks, not members or partners. Maps: Leaflet (BSD) with OpenStreetMap pictures. Its public tile service may be withdrawn from busy commercial sites, so change `TILES` in `app.js` to a paid provider when traffic grows. Pose model: MediaPipe (Apache 2.0). UPI codes: qrcode-generator (MIT). Exercise videos are YouTube embeds by other creators.
