@@ -103,7 +103,10 @@ export default{
   /* links inside emails: the page asks first, mail apps with a one-click button post straight away */
   if(url.pathname=='/api/unsub'){const t=url.searchParams.get('t')||'';if(req.method=='GET')return Response.redirect(`${url.origin}/#unsub-${encodeURIComponent(t)}`,302);const S=store(db);await Core(S).call(null,'unsubscribe',{token:t});await S.flush();return new Response('Unsubscribed')}
   if(url.pathname=='/api/razorpay'){const raw=await req.text();if(req.method!='POST'||!env.RAZORPAY_WEBHOOK_SECRET||!same(await hmac(env.RAZORPAY_WEBHOOK_SECRET,raw),req.headers.get('x-razorpay-signature')||''))return new Response('No',{status:400});const e=JSON.parse(raw),o=e.payload?.order?.entity;if(e.event=='order.paid'&&o){const p=await store(db).get('pays',o.receipt);if(p&&p.rzp==o.id&&o.amount_paid>=p.amount*100)await paid(db,env,p.id)}return new Response('OK')}
-  wind(env,ctx);const S=store(db),core=Core(S,{card:canCard(env)}),what=url.pathname.slice(5),ip=req.headers.get('cf-connecting-ip')||'local';
+  wind(env,ctx);
+  /* gyms from the open list are plain files, so reading them never touches the database */
+  const find=async i=>{const m=Gym.LISTED.exec(i);if(!m)return null;const r=await env.ASSETS.fetch(new Request(`${url.origin}/gyms/${m[1]}.json`));if(!r.ok)return null;const d=await r.json().catch(()=>null),x=d?.gyms?.find(x=>x[0]==m[2]);return x?Gym.listed(m[1],d.city,x):null};
+  const S=store(db),core=Core(S,{card:canCard(env),find}),what=url.pathname.slice(5),ip=req.headers.get('cf-connecting-ip')||'local';
   try{
    if(req.method!='POST')return bad('Use POST',405);
    const from=req.headers.get('origin');if(from&&from!=url.origin)return bad('Wrong origin',403,'denied');

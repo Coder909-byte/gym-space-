@@ -18,6 +18,8 @@ wr('_headers',`/*
   Cache-Control: public, max-age=604800
 /lib/*
   Cache-Control: public, max-age=604800
+/gyms/*
+  Cache-Control: public, max-age=3600
 `);
 /* one file for the server, the same code wrangler would bundle */
 writeFileSync(new URL('worker.js',D),rd('core.js')+'\n'+readFileSync(new URL('./server/worker.js',import.meta.url),'utf8').replace("import '../public/core.js';",''));

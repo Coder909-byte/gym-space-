@@ -40,11 +40,18 @@ const photo=v=>{v=String(v??'');if(v&&!/^data:image\/(jpeg|png|webp);base64,[A-Z
 const screen=t=>/(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}/.test(t)?'has a phone number':/https?:\/\/|www\.|\b[\w-]+\.(?:com|in|net|org|shop|fit)\b/i.test(t)?'has a link':/(.)\1{6,}/.test(t)||t.replace(/[^\p{L}]/gu,'').length<8?'says very little':'';
 const e1rm=(kg,r)=>r<=1?kg:kg*(1+r/30);
 const wclass=(sex,bw)=>{const c=sex=='Women'?[48,57,69,84]:[59,74,93,120];const m=c.find(x=>bw<=x);return m?`Up to ${m} kg`:`Over ${c[3]} kg`};
-const trueCost=(g,months)=>g.fee+g.join/months;
+/* null when nobody has told us the fee yet */
+const trueCost=(g,months)=>g.fee==null?null:g.fee+(g.join||0)/months;
+/* One line of public/gyms/<file>.json, as a gym. These come from open map data: no fee, hours or ratings, because the source has none. */
+const listed=(f,city,[h,name,area,lat,lng,phone,web])=>({id:'o'+f+h,name,area,city,...(lat==null?{}:{lat,lng}),phone,web,fee:null,join:null,day:null,open:null,close:null,has:[],busy:null,checked:0,status:'on',src:'overture'});
+const LISTED=/^o([a-z]{6})([0-9a-f]{10})$/;
 
 function Core(S,opt={}){
  const now=opt.now||Date.now,id=opt.id||(()=>{const a=crypto.getRandomValues(new Uint8Array(9));return[...a].map(x=>x.toString(36).padStart(2,'0')).join('')});
  const user=u=>S.get('users',u);
+ /* a gym from our database, or from the open list. It moves into the database the first time a member adds something to it. */
+ const gymAt=async i=>await S.get('gyms',i)||(LISTED.test(i)&&await opt.find?.(i))||null;
+ const keep=async g=>{if(!await S.get('gyms',g.id))await S.put('gyms',g.id,g)};
  const town=(v,m='Choose your city')=>txt(v,40,m).replace(/\s+/g,' ').replace(/(^|[\s-])\p{Ll}/gu,x=>x.toUpperCase());
  const team=(u,m='Only the team can do this')=>{if(!isAdmin(u))fail('denied',m)};
  const spot=a=>a&&Number.isFinite(+a.lat)&&Number.isFinite(+a.lng)&&Math.abs(a.lat)<=90&&Math.abs(a.lng)<=180?{lat:+(+a.lat).toFixed(4),lng:+(+a.lng).toFixed(4)}:{};
@@ -88,7 +95,7 @@ function Core(S,opt={}){
  async saveProfile(u,a){need(u,'community');const n={...u};delete n.unread;delete n.cart;
   if('name'in a)n.name=txt(a.name,40,'Your name can’t be empty');if('city'in a)n.city=town(a.city);if('sex'in a)n.sex=one(a.sex,['','Women','Men'],'Choose a board');if('exp'in a)n.exp=one(a.exp,['new','mid','old'],'Choose your experience');
   if('unit'in a)n.unit=one(a.unit,['kg','lb'],'Choose kg or lb');if('motivate'in a)n.motivate=!!a.motivate;if('about'in a)n.about=txt(a.about,200,'',0);if(a.show)n.show={...u.show,...Object.fromEntries(Object.entries(a.show).filter(([k])=>['lifts','workouts','weight'].includes(k)).map(([k,v])=>[k,!!v]))};
-  if('gym'in a){if(a.gym&&!await S.get('gyms',a.gym))fail('input','Pick a gym from the list');n.gym=a.gym}
+  if('gym'in a){if(a.gym){const g=await gymAt(a.gym);if(!g)fail('input','Pick a gym from the list');await keep(g)}n.gym=a.gym}
   await S.put('users',u.id,n,n.gym);return n},
  async member(u,{id:i}){const m=await user(i);if(!m)fail('gone','That member has left');const mine=u&&u.id==i,sh=m.show||{};const lifts=(mine||sh.lifts)?(await S.all('lifts')).filter(l=>l.uid==i&&l.status!='removed'):null;
   return{...pub(m),about:m.about||'',lifts,workouts:(mine||sh.workouts)?(await S.all('workouts',i)).sort((a,b)=>b.t-a.t).slice(0,10):null,weight:(mine||sh.weight)?(await S.all('weights',i)).sort((a,b)=>b.t-a.t)[0]?.kg??null:null,posts:(await S.all('posts')).filter(p=>p.by==i).length,blocked:blockedBy(u).has(i)}},
@@ -133,18 +140,23 @@ function Core(S,opt={}){
 
  /* ---- gyms ---- */
  async gyms(u,{stay=6}={}){const g=(await S.all('gyms')).filter(x=>x.status!='pending');return Promise.all(g.map(async x=>{const s=gymScore((await S.all('reviews',x.id)).filter(r=>!r.removed));return{...x,...s,cost:trueCost(x,stay)}}))},
- async gym(u,{id:i,stay=6}){const g=await S.get('gyms',i);if(!g)fail('gone','That gym isn’t listed');const who=cache(),all=await S.all('reviews',i),revs=all.filter(r=>!r.removed),cr=(await S.all('crowd',i)).filter(c=>now()-c.t<60*DAY);
-  const busy=g.busy.map((b,h)=>{const c=cr.filter(c=>c.slot==h);return c.length?Math.round((b*3+c.reduce((s,x)=>s+x.v,0))/(3+c.length)):b});
+ async gym(u,{id:i,stay=6}){const g=await gymAt(i);if(!g)fail('gone','That gym isn’t listed');const who=cache(),all=await S.all('reviews',i),revs=all.filter(r=>!r.removed),cr=(await S.all('crowd',i)).filter(c=>now()-c.t<60*DAY);
+  const busy=(g.busy||Array(6).fill(null)).map((b,h)=>{const c=cr.filter(c=>c.slot==h),t=c.reduce((s,x)=>s+x.v,0);return!c.length?b:b==null?Math.round(t/c.length):Math.round((b*3+t)/(3+c.length))});
   return{...g,...gymScore(revs),busy,cost:trueCost(g,stay),removed:all.length-revs.length,members:(await S.all('users',i)).length,owner:g.owner||'',reviews:await Promise.all(revs.sort((a,b)=>b.t-a.t).map(async r=>({...r,id:r.rid,rid:undefined,uid:undefined,mine:!!u&&r.uid==u.id,name:r.anon?'Anonymous':(await who(r.uid)).name})))}},
- async review(u,a){need(u,'review');const g=await S.get('gyms',a.gym);if(!g)fail('gone','That gym isn’t listed');if(g.owner==u.id)fail('denied','Owners can reply to reviews but can’t write one for their own gym');if(!Array.isArray(a.r)||a.r.length!=6||a.r.some(x=>!(x>=1&&x<=5)))fail('input','Pick a number for all six ratings','r');
+ async review(u,a){need(u,'review');const g=await gymAt(a.gym);if(!g)fail('gone','That gym isn’t listed');if(g.owner==u.id)fail('denied','Owners can reply to reviews but can’t write one for their own gym');if(!Array.isArray(a.r)||a.r.length!=6||a.r.some(x=>!(x>=1&&x<=5)))fail('input','Pick a number for all six ratings','r');
   let here=0;if(a.at&&g.lat!=null){here=dist(a.at.lat,a.at.lng,g.lat,g.lng)<.3?1:0}const k=a.gym+'_'+u.id,old=await S.get('reviews',k);
-  const r={id:k,rid:old?.rid||id(),gym:a.gym,uid:u.id,here:here||old?.here||0,r:a.r.map(Number),best:txt(a.best,160,'Tell us one good thing','best'),worst:txt(a.worst,160,'Tell us one bad thing, even a small one'),paid:txt(a.paid,80,'Tell us what you paid, for example ₹1,200 a month'),anon:!!a.anon,t:now()};const odd=screen(r.best+' '+r.worst)||((await S.all('reviews')).some(x=>x.id!=k&&x.best==r.best&&x.worst==r.worst)?'same words as another review':'');await S.put('reviews',k,r,a.gym);if(odd)await flag('review',r.rid,odd);if(g.owner)await note(g.owner,`New review of ${g.name}`,'gym-'+g.id);return r},
+  const r={id:k,rid:old?.rid||id(),gym:a.gym,uid:u.id,here:here||old?.here||0,r:a.r.map(Number),best:txt(a.best,160,'Tell us one good thing','best'),worst:txt(a.worst,160,'Tell us one bad thing, even a small one'),paid:txt(a.paid,80,'Tell us what you paid, for example ₹1,200 a month'),anon:!!a.anon,t:now()};const odd=screen(r.best+' '+r.worst)||((await S.all('reviews')).some(x=>x.id!=k&&x.best==r.best&&x.worst==r.worst)?'same words as another review':'');await keep(g);await S.put('reviews',k,r,a.gym);if(odd)await flag('review',r.rid,odd);if(g.owner)await note(g.owner,`New review of ${g.name}`,'gym-'+g.id);return r},
  async replyReview(u,a){need(u,'gymedit');const r=await byRid(a.id),g=r&&await S.get('gyms',r.gym);if(!g||g.owner!=u.id)fail('denied','Only the gym’s owner can reply');await S.put('reviews',r.id,{...r,reply:txt(a.text,300,'Write a reply first')},r.gym);if(!r.anon)await note(r.uid,`${g.name} replied to your review`,'gym-'+g.id);return true},
- async crowd(u,a){need(u,'review');const k=`${a.gym}_${u.id}_${Math.floor(now()/36e5)}`;await S.put('crowd',k,{id:k,slot:num(a.slot,0,5,'Choose a time'),v:num(a.v,0,100,'Choose how full it is'),t:now()},a.gym);return true},
+ async crowd(u,a){need(u,'review');const g=await gymAt(a.gym);if(!g)fail('gone','That gym isn’t listed');await keep(g);const k=`${a.gym}_${u.id}_${Math.floor(now()/36e5)}`;await S.put('crowd',k,{id:k,slot:num(a.slot,0,5,'Choose a time'),v:num(a.v,0,100,'Choose how full it is'),t:now()},a.gym);return true},
  async addGym(u,a){need(u,'gymedit');const g={id:id(),name:txt(a.name,60,'What’s the gym called?'),area:txt(a.area,60,'Which area is it in?'),city:town(a.city,'Choose the city'),fee:num(a.fee,0,50000,'Enter the monthly fee in rupees'),join:num(a.join||0,0,100000,'Enter the joining fee, or 0'),day:num(a.day||0,0,10000,'Enter the day pass price, or 0'),open:+a.open||6,close:+a.close||22,has:(a.has||[]).slice(0,10),busy:[50,40,20,30,80,50],checked:now(),status:'pending',by:u.id,photo:photo(a.photo),...spot(a.at),t:now()};await S.put('gyms',g.id,g);return g},
- async fixGym(u,a){need(u,'gymedit');const g=await S.get('gyms',a.id);if(!g)fail('gone','That gym isn’t listed');const c={};for(const[k,hi]of[['fee',50000],['join',100000],['day',10000]])if(a[k]!==''&&a[k]!=null)c[k]=num(a[k],0,hi,'Enter prices in rupees');
-  Object.assign(c,spot(a.at));if(!Object.keys(c).length&&!a.photo)fail('input','Change something first');if(g.owner==u.id||isAdmin(u)){if(a.photo)c.photo=photo(a.photo);await S.put('gyms',g.id,{...g,...c,checked:now()});return'live'}const k=id();await S.put('fixes',k,{id:k,gym:g.id,name:g.name,by:u.id,c,t:now(),status:'open'});return'sent'},
- async claimGym(u,a){need(u,'gymedit');const g=await S.get('gyms',a.id);if(!g)fail('gone','That gym isn’t listed');if(g.owner)fail('denied','This page already has an owner');await S.put('claims',a.id+'_'+u.id,{id:a.id+'_'+u.id,gym:a.id,name:g.name,by:u.id,proof:txt(a.proof,200,'Tell us how we can check you run this gym'),t:now(),status:'open'});return true},
+ async fixGym(u,a){need(u,'gymedit');const g=await gymAt(a.id);if(!g)fail('gone','That gym isn’t listed');const c={},send=async c=>{const k=id();await S.put('fixes',k,{id:k,gym:g.id,name:g.name+', '+g.city,by:u.id,c,t:now(),status:'open'})};
+  if(a.wrong){c.status='closed';c.why=one(a.wrong,['It has closed','It isn’t a gym','It’s listed twice'],'Say what’s wrong');await keep(g);if(isAdmin(u)||g.owner==u.id){await S.put('gyms',g.id,{...g,...c});return'live'}await send(c);return'sent'}
+  for(const[k,hi]of[['fee',50000],['join',100000],['day',10000]])if(a[k]!==''&&a[k]!=null)c[k]=num(a[k],0,hi,'Enter prices in rupees');
+  Object.assign(c,spot(a.at));if(!Object.keys(c).length&&!a.photo)fail('input','Change something first');if(g.fee==null&&c.fee!=null&&c.fee<50)fail('input','Enter the monthly fee in rupees','fee');await keep(g);
+  if(g.owner==u.id||isAdmin(u)){if(a.photo)c.photo=photo(a.photo);await S.put('gyms',g.id,{...g,...c,checked:now()});return'live'}
+  /* the first fee for a gym that has none shows straight away, marked as one member’s word. Later changes are checked. */
+  if(g.fee==null&&c.fee!=null){const{lat,lng,...p}=c;await S.put('gyms',g.id,{...g,...p,checked:now(),feeBy:'member'});if(lat!=null)await send({lat,lng});return'live'}await send(c);return'sent'},
+ async claimGym(u,a){need(u,'gymedit');const g=await gymAt(a.id);if(!g)fail('gone','That gym isn’t listed');if(g.owner)fail('denied','This page already has an owner');await keep(g);await S.put('claims',a.id+'_'+u.id,{id:a.id+'_'+u.id,gym:a.id,name:g.name,by:u.id,proof:txt(a.proof,200,'Tell us how we can check you run this gym'),t:now(),status:'open'});return true},
 
  /* ---- training ---- */
  async training(u,{id:i}={}){const w=i||u?.id;if(!w)return{workouts:[],weights:[],plan:null};if(w!=u?.id){const m=await user(w);const ok=m?.sample&&!u||(await S.all('links',w)).some(l=>l.kind=='coach'&&l.status=='on'&&l.to==u?.id&&l.from==w);if(!ok)fail('denied','Only the member and their coach can see this')}
@@ -263,7 +275,7 @@ function Core(S,opt={}){
  async decide(u,a){if(!isAdmin(u))fail('denied','Only the team can do this');const y=!!a.yes,g=c=>S.get(c,a.id);
   if(a.kind=='report'){const[k,t]=[a.what,a.id];if(y){if(k=='post')await A.removePost(u,{id:t});else if(k=='review'){const r=await byRid(t);if(r)await S.put('reviews',r.id,{...r,removed:1},r.gym)}else if(k=='comment')await S.del('comments',t);else if(k=='gpost')await S.del('gposts',t);else if(k=='ad'){const x=await S.get('ads',t);if(x)await S.put('ads',t,{...x,status:'no'})}else if(k=='product')await S.del('products',t);else if(k=='member'){const m=await user(t);if(m)await S.put('users',t,{...m,suspended:1},m.gym)}}for(const r of await S.all('reports',k+':'+t))await S.put('reports',r.id,{...r,status:y?'removed':'kept'},k+':'+t)}
   else if(a.kind=='gym'){const x=await g('gyms');y?await S.put('gyms',x.id,{...x,status:'on'}):await S.del('gyms',a.id);await note(x.by,y?`${x.name} is now listed`:`${x.name} wasn’t added`,y?'gym-'+x.id:'gyms')}
-  else if(a.kind=='fix'){const f=await g('fixes');if(y){const x=await S.get('gyms',f.gym);await S.put('gyms',x.id,{...x,...f.c,checked:now()})}await S.put('fixes',f.id,{...f,status:y?'done':'no'})}
+  else if(a.kind=='fix'){const f=await g('fixes');if(y){const x=await S.get('gyms',f.gym);await S.put('gyms',x.id,{...x,...f.c,...('fee'in f.c?{checked:now(),feeBy:''}:{})})}await S.put('fixes',f.id,{...f,status:y?'done':'no'})}
   else if(a.kind=='claim'){const c=await g('claims');if(y){const x=await S.get('gyms',c.gym),m=await user(c.by);await S.put('gyms',x.id,{...x,owner:c.by});await S.put('users',m.id,{...m,roles:[...new Set([...m.roles,'owner'])]},m.gym)}await S.put('claims',c.id,{...c,status:y?'done':'no'});await note(c.by,y?`You now run the ${c.name} page`:`We couldn’t confirm your claim on ${c.name}`,'gym-'+c.gym)}
   else if(a.kind=='coach'){const c=await g('coaches'),m=await user(a.id);await S.put('coaches',c.id,{...c,status:y?'on':'no'});if(y)await S.put('users',m.id,{...m,roles:[...new Set([...m.roles,'coach'])]},m.gym);await note(a.id,y?'Your coach page is live':'We couldn’t check your certificate','coach-'+a.id)}
   else if(a.kind=='ad'){const x=await g('ads');await S.put('ads',x.id,{...x,status:y?'on':'no',paid:y&&!!a.paid||x.paid});await note(x.by,y?`Your ad “${x.head}” is approved`:`Your ad “${x.head}” wasn’t approved`,'advertise')}
@@ -291,5 +303,5 @@ const ADS={feed:{n:'Community feed',cpm:120},gyms:{n:'Gym finder',cpm:180},food:
 const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const safe=(w,tw,wk)=>{const d=tw-w,r=Math.abs(d)/wk,max=d<0?w*.0075:w*.004;return{d,r,ok:r<=max+1e-9,min:Math.ceil(Math.abs(d)/max-1e-9)||1}};
 const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
-root.Gym={DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,trueCost,DAY};
+root.Gym={DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,RATE,LIFTS,e1rm,wclass,dist,safe,trueCost,listed,LISTED,DAY};
 })(globalThis);

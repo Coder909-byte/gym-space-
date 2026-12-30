@@ -29,3 +29,14 @@ test('group programs: start at five, cap at 30, next group opens, showing up cou
  tick(60*DAY);g=await C.call(m[0],'group',{id:'fatloss.1'});assert.ok(g.done);assert.equal(await C.call(m[0],'joinGroup',{prog:'sbd',ok:1}),'sbd.1')});
 test('late joiners go to the next group; team adds programs',async()=>{const{C,mk,tick}=await setup();const z=await mk('z',{roles:['admin']});const m=[];for(let i=0;i<6;i++)m.push(await mk('h'+i));for(let i=0;i<5;i++)await C.call(m[i],'joinGroup',{prog:'back',ok:1});tick(15*DAY);assert.equal(await C.call(m[5],'joinGroup',{prog:'back',ok:1}),'back.2');await C.call(m[5],'leaveGroup');assert.equal(await C.call(m[5],'myGroup'),null);
  const P={name:'Legs',sum:'x',goal:'muscle',weeks:6,level:'All',sessions:'Leg day: Squat 3x5, Leg curl 3x10-12'};await no(C.call(m[0],'addProg',P),'denied');await no(C.call(z,'addProg',{...P,sessions:'Squat'}),'input');const p=await C.call(z,'addProg',P);assert.deepEqual(p.s,[['Leg day',[['Squat',3,5,5],['Leg curl',3,10,12]]]]);assert.ok((await C.call(null,'progs')).some(x=>x.id==p.id))});
+
+test('a gym from the open list: unknown fee, first fee shows, closing needs the team, claims work',async()=>{
+ const S=Gym.Mem(),i='oabcdef0123456789',find=async x=>x==i?Gym.listed('abcdef','Pune',['0123456789','Real gym','Kothrud',18.5,73.8,'+919999900000','']):null,C=Gym.Core(S,{find});
+ const mk=async(n,roles=[])=>{const u=await C.createUser({name:n,email:n.toLowerCase()+'@example.com',city:'Pune',adult:1});const d=await S.get('users',u.id);await S.put('users',u.id,{...d,roles});return u.id},a=await mk('Asha'),b=await mk('Boss',['admin']);
+ let g=await C.call(null,'gym',{id:i});assert.equal(g.cost,null);assert.equal(g.score,null);assert.ok(g.busy.every(x=>x===null));assert.equal(await S.get('gyms',i),null);
+ await assert.rejects(C.call(null,'gym',{id:'oabcdef0123456780'}));
+ assert.equal(await C.call(a,'fixGym',{id:i,fee:'1200',join:'',day:''}),'live');g=await C.call(null,'gym',{id:i,stay:6});assert.equal(g.cost,1200);assert.equal(g.join,null);assert.equal(g.feeBy,'member');
+ assert.equal(await C.call(a,'fixGym',{id:i,fee:'10'}),'sent');assert.equal((await C.call(null,'gym',{id:i})).fee,1200);
+ await C.call(a,'saveProfile',{gym:i});assert.equal((await C.call(null,'gym',{id:i})).members,1);
+ assert.equal(await C.call(a,'fixGym',{id:i,wrong:'It has closed'}),'sent');const f=(await C.call(b,'admin')).fixes.find(x=>x.c.why);assert.equal((await C.call(null,'gyms'))[0].status,'on');await C.call(b,'decide',{kind:'fix',id:f.id,yes:1});assert.equal((await C.call(null,'gyms'))[0].status,'closed');
+ await C.call(a,'claimGym',{id:i,proof:'Call the desk'});assert.equal((await C.call(b,'admin')).claims.length,1)});

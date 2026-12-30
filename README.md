@@ -24,5 +24,8 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 - UPI payments need no key: enter a UPI ID on the team desk. The team matches each reference number with the bank.
 - Search engines: `build.mjs` tells them not to list the site. Remove the `X-Robots-Tag` line when the name is ready.
 
+## The gym list
+`public/gyms/` holds about 21,300 real gyms from Overture Maps (open data that businesses may use), one small file per town, so reading them costs no database work. A gym is copied into the database the first time a member adds something to it. `tools/gyms.py` makes the files from a newer release; ids stay the same. The source has no fees, hours or ratings, so none are shown. Never fill this list from Google Maps: its terms don't allow it.
+
 ## Other people's work
 Photos are from Unsplash; credits are on the Photo credits page. They show models and brand marks, not members or partners. Maps: Leaflet (BSD) with OpenStreetMap pictures. Its public tile service may be withdrawn from busy commercial sites, so change `TILES` in `app.js` to a paid provider when traffic grows. Pose model: MediaPipe (Apache 2.0). UPI codes: qrcode-generator (MIT). Exercise videos are YouTube embeds by other creators.
