@@ -308,6 +308,7 @@ const safe=(w,tw,wk)=>{const d=tw-w,r=Math.abs(d)/wk,max=d<0?w*.0075:w*.004;retu
 /* ---- gym finder ---- What somebody asked for, read by rule. The AI only adds what rules can't read (a place, a brand, other
    languages). It never sets a budget when the text has no amount in it. */
 const NEEDS={women:/\b(women|ladies|female|girls?)\b/i,day:/\b(day pass|one day|single day)\b/i,trainer:/\btrainer\b/i,ac:/\b(ac|a\.c|air.?con\w*)\b/i,park:/\bparking\b/i,rack:/\b(squat|power) rack\b/i,plat:/\bdeadlift|\bplatform\b/i};
+const CHAINS=/\b(gold['’]?s gym|anytime fitness|cult(?:\.?fit)?|snap fitness|talwalkars?|fitness first|fitness one|crunch fitness|jerai|f45|slam)\b/i;
 const digits=t=>String(t??'').slice(0,200).replace(/\p{Nd}/gu,d=>{const c=d.codePointAt(0);return c<58?d:c>=0x966&&c<0xe00?(c&15)-6:''});
 const want=(text,ai)=>{const t=digits(text),year=/\b(a|per|for a|\/)?\s*(year|yr|annual\w*|yearly|saal)\b/i.test(t);let budget=null,best=-1;
  for(const m of t.matchAll(/(₹|\brs\.?|\binr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|hazaa?r|हज़ार|हजार|ਹਜ਼ਾਰ)?(\s*(?:km|kg|am|pm|min|m)\b)?/gi)){let n=+m[2].replace(/,/g,'');if(m[3])n*=1000;if(m[4]||!(n>=200)||n>2e5||!m[1]&&n>5e4)continue;const w=(m[1]?2:0)+(m[3]?1:0);if(w>best){best=w;budget=n}}
@@ -315,7 +316,7 @@ const want=(text,ai)=>{const t=digits(text),year=/\b(a|per|for a|\/)?\s*(year|yr
  const s=v=>typeof v=='string'&&!/^(null|none|near me|here|me|india)?$/i.test(v.trim())?v.replace(/[<>]/g,'').trim().slice(0,80):'';
  const needs=[...new Set([...Object.keys(NEEDS).filter(k=>NEEDS[k].test(t)),...(Array.isArray(ai?.needs)?ai.needs.filter(k=>Object.hasOwn(NEEDS,k)):[])])];
  const at=/\b(?:in|near|at|around)\s+(?!me\b|my\b|the\b|a\b)([\p{L}][\p{L}\p{M}\s,]*?)(?=\s+(?:under|below|with|within|for|upto|up|less|max|budget|that|and|rs|inr)\b|\s*[₹\d.?!]|\s*$)/iu.exec(t)?.[1];
- return{budget:budget==null?null:Math.min(5e4,Math.max(100,Math.round(budget))),place:s(ai?ai.place:at),brand:s(ai?.name),needs}};
+ return{budget:budget==null?null:Math.min(5e4,Math.max(100,Math.round(budget))),place:s(ai?ai.place:at),brand:s(ai?.name)||(CHAINS.exec(t)?.[1]??''),needs}};
 /* Closest first. A gym only counts as fitting when a member has told us its fee; the rest are kept apart. */
 const pickGyms=(G,w)=>{const r={fit:[],ask:[],over:0};for(const g of[...G].sort((a,b)=>(a.km??1e9)-(b.km??1e9))){if(w.budget&&g.cost!=null&&g.cost>w.budget){r.over++;continue}const no=w.needs.filter(n=>!g.has.includes(n));(w.budget&&g.cost==null||no.length?r.ask:r.fit).push({...g,no})}return r};
 /* Is this the same gym? Used before a photo from another source is shown, so shared words such as "gym" don't count. */
