@@ -19,7 +19,7 @@
 
 - Photos live in their own free store (`Pics`, a Durable Object), up to 4.7 GB, about 150 KB each. The team desk shows how full it is.
 - `/api/many` answers up to 16 reads in one request, because the free plan allows 100,000 requests a day. A new read call goes in `READ` in `app.js`, and in `PUB` or `READS` in `worker.js`.
-- Meal photos: `mealPhoto` in `worker.js` sends a small photo to a vision model and returns foods for the member to correct. The photo isn't kept. Measured cost is 4 to 8 units each, capped at 10 a day per member and 300 a day for the site.
+- Meal photos: `mealPhoto` in `worker.js` sends a small photo to a vision model and returns foods for the member to correct. The photo isn't kept. It returns grams, calories, protein, carbs and fat for each food. Measured cost is about 7 units each, capped at 10 a day per member and 300 a day for the site.
 - Stuck lifts, reps and fair weeks are worked out by `Gym.plateau`, `Gym.repsOf` and `Gym.onPlan` in `core.js`, with no AI.
 - Today (member home), the daily question, the weekly look-back (`#recap`) and reel codes: `day`, `answerDaily`, `recap` in `core.js`. A link such as `/?r=reel1#finder` is counted on the team desk.
 - Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
@@ -50,6 +50,15 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 
 ## Healthy places
 `public/food.json` lists places whose own name or map category says salad, healthy or similar, from Overture Maps, made by `tools/food.py`. Nobody has checked their food. Google Maps, Zomato and Swiggy open as links; nothing is copied from them.
+
+## Food diary
+`public/diary.js` and `public/foods.json`. The food list is built by `python3 -I tools/foods.py` from `tools/dishes.txt` (462 dishes: our own standard recipes, one line each, so to add a dish add a line) and `tools/usda.tsv` (USDA SR Legacy, public domain). A dish that isn't there is estimated once by a text model (`dishGuess`) and kept in `guess`. Barcodes are looked up in Open Food Facts from the member's browser, and need that credit to stay on the credits page. Each day is one record in `food`; goals, saved meals and own foods are in `foodset`.
+
+## Workout log
+`public/lift.js`: sets, set types, supersets, rest, plates, routines, history of each lift, calendar, body weight and sizes. The page reads the log once for each workout, so ticking a set doesn't wait for the network. More exercise names go in `MORE` at the top.
+
+## This week in the community
+`pulse` in `core.js` keeps one record with this week's counts. Numbers under 5 are hidden. Reset it after testing on the live site: `DELETE FROM docs WHERE c='conf' AND id='pulse'`.
 
 ## Find my gym
 `#finder`: the visitor writes what they want in any language. Workers AI turns the sentence into a budget, a place and must-haves; rules in `Gym.want` check it and take over when the AI is off. `Gym.pickGyms` then sorts by distance. Only a gym whose fee a member has told us can "fit" a budget; the rest are listed apart as "fee not known yet". The visitor's location stays in the browser.
