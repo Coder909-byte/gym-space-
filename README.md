@@ -19,6 +19,8 @@
 
 - Photos live in their own free store (`Pics`, a Durable Object), up to 4.7 GB, about 150 KB each. The team desk shows how full it is.
 - `/api/many` answers up to 16 reads in one request, because the free plan allows 100,000 requests a day. A new read call goes in `READ` in `app.js`, and in `PUB` or `READS` in `worker.js`.
+- Meal photos: `mealPhoto` in `worker.js` sends a small photo to a vision model and returns foods for the member to correct. The photo isn't kept. Measured cost is 4 to 8 units each, capped at 10 a day per member and 300 a day for the site.
+- Stuck lifts, reps and fair weeks are worked out by `Gym.plateau`, `Gym.repsOf` and `Gym.onPlan` in `core.js`, with no AI.
 - Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
 - Pro is sold by the month only.
 
