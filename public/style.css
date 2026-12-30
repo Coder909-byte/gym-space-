@@ -2,7 +2,7 @@
 :root{color-scheme:light;--foc:#1b5cff;--on:#fff;--inkh:#3a3a3a;--field:#fff;--bar:#fff;--chip:#111;--ink:#111;--paper:#fff;--soft:#f3f3f3;--line:#dcdcdc;--edge:#767676;--mut:#5c5c5c;--red:#c4161c;--good:#0a7040;--f:Archivo,"Anek Devanagari",system-ui,sans-serif;--pad:clamp(16px,4vw,56px)}
 /* Dark: a black page, grey bands and grey bars. theme.js sets data-mode from the device or the visitor's choice. */
 :root[data-mode=dark]{color-scheme:dark;--foc:#8fb0ff;--on:#111;--inkh:#cfcfcf;--field:#1d1d1d;--bar:#1f1f1f;--chip:#383838;--ink:#f1f1f1;--paper:#121212;--soft:#262626;--line:#3b3b3b;--edge:#8f8f8f;--mut:#b4b4b4;--red:#ff8a8a;--good:#63d3a0}
-*{box-sizing:border-box}html{background:var(--paper);scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}*{box-sizing:border-box}html{background:var(--paper);scroll-padding-top:80px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
 h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0;border:0;min-width:0}ul,ol{list-style:none}img,svg{display:block;max-width:100%}
 h1,.h1{font-stretch:62%;font-weight:850;font-size:clamp(46px,7.2vw,104px);line-height:.9;text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance}
