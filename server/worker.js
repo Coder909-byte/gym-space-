@@ -123,6 +123,8 @@ const paid=async(db,env,id)=>{const S=store(db,env),r=await Core(S,{card:true}).
 async function rounds(env,at){const db=env.DB,d=new Date(at),slot=d.getUTCHours()*2+Math.floor(d.getUTCMinutes()/30),day=d.toISOString().slice(0,10);
  const due=(await db.prepare('SELECT id,ep,tz,days FROM push WHERE slot=? AND last<>? AND NOT EXISTS(SELECT 1 FROM docs WHERE c=\'budset\' AND id=push.uid AND k<>\'\') LIMIT 40').bind(slot,day).all()).results;
  if(due.length){await db.batch(due.map(r=>db.prepare('UPDATE push SET last=? WHERE id=?').bind(day,r.id)));await push(db,due.filter(r=>r.days.includes(String(new Date(at+r.tz*6e4).getUTCDay()))))}
+ const end=d.getUTCMinutes()>=5?[]:(await db.prepare("SELECT id FROM docs WHERE c='users' AND json_extract(j,'$.plusUntil') BETWEEN ? AND ? AND ifnull(json_extract(j,'$.endTold'),0)<>json_extract(j,'$.plusUntil') LIMIT 20").bind(at,at+3*864e5).all()).results;
+ if(end.length){const S=store(db,env),core=Core(S,{card:canCard(env)});for(const r of end)await core.ending(r.id);await S.flush();await tell(db,[...S.told])}
  /* the gym buddy's own message takes the place of the plain reminder, so nobody gets two */
  if(await Buddy.due(env,db,store,Core,push,at))return true;
  if(!canMail(env)||due.length)return due.length==40;

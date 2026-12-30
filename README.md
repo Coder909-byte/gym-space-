@@ -23,12 +23,14 @@
 - Stuck lifts, reps and fair weeks are worked out by `Gym.plateau`, `Gym.repsOf` and `Gym.onPlan` in `core.js`, with no AI.
 - Today (member home), the daily question, the weekly look-back (`#recap`) and reel codes: `day`, `answerDaily`, `recap` in `core.js`. A link such as `/?r=reel1#finder` is counted on the team desk.
 - Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
-- Pro is sold by the month only.
+- Pro is sold by the month only: `PRO` in `core.js` holds ₹149 and the 7 free days, and a price saved on the team desk wins over it. `freeWeek` gives each account one free week, only while Pro is on sale. `ending` writes to the member three days before Pro or the free week stops; the clock calls it once an hour.
 
 ## Helper, gym buddy and courses
-- `public/know.js` holds the notes both AIs answer from, with a source on every health note, plus the emergency rules that answer without AI. Add or correct a note there; the AI follows it.
+- `public/know.js` holds the notes both AIs answer from, with the source on most health notes (notes with no source hold common practice), plus the emergency rules that answer without AI. Add or correct a note there; the AI follows it.
 - `#help` is the free helper. `#buddy` is the Pro coach (`ACCESS.buddy`): it reads the member's own plan, log, weight and food. Team accounts can use it without Pro. Both are in `server/buddy.js`; the limits are in `CAP` there.
 - Measured in December 2026: about 18 units for a buddy answer and 10 for a helper answer. `CAP` stops both at 7,000 units a day so photos and post checks still work; after that the notes answer without AI. Going past 10,000 units a day needs Cloudflare's paid plan ($5 a month, then $0.011 per 1,000 units); raise `CAP.all` then.
+- `test/buddy/` is the buddy's exam: `questions.txt` (154, used to improve it) and `fresh.txt` (60, written before any answer was seen). `node test/buddy/run.mjs prompts out.json` writes the exact prompts for a made-up member, `EXAM=fresh.txt` picks the other file. Run them on the model and mark the answers against the points in the file. December 2026: 122 of 154 before the rewrite; 31 of the 32 misses right after it, and 34 of 34 earlier passes still right. Fresh questions: 54 of 60 before, 55 after.
+- Sums (plates, lb and kg, one-rep max, protein) are done by `sums` in `server/buddy.js`, because the model gets them wrong.
 - The buddy's daily message is made by rules from the member's plan, with no AI cost. `Clock` sends it. It replaces the plain training reminder.
 - `public/courses.js` holds the six free courses. `test/buddy.test.mjs` checks all of this.
 

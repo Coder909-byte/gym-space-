@@ -5,7 +5,7 @@ const DAY=864e5;
 /* What each feature needs. 'open' = anyone, 'free' = a free account, 'plus' = a paid plan. Change a word here to move a lock. */
 const ACCESS={browse:'open',review:'free',community:'free',lifts:'free',log:'free',plan:'free',food:'free',partner:'free',coach:'free',message:'free',shop:'free',group:'free',gymedit:'free',advertise:'free',insight:'plus',program:'plus',buddy:'plus',noads:'plus'};
 /* The Pro plan. Sample prices: change them here. */
-const PRO={month:99};
+const PRO={month:149,free:7};
 const TOPICS=['Training','Form','Food','Starting out','Aches and injuries','Gym life','Gear'];
 /* One line a day for people who ask for a training reminder. */
 /* one question a day, from the site itself and signed "The team". It becomes a post only when a member answers it. The team can queue their own. */
@@ -307,6 +307,8 @@ function Core(S,opt={}){
  async endProg(u,{id:i}){if(!isAdmin(u))fail('denied','Only the team can do this');await S.del('programs',i);return true},
  /* ---- Pro ---- */
  async startPro(u,a){if(!u)fail('join','insight');if(!opt.preview)fail('input','Pay for Pro first');const n={...await user(u.id),plus:one(a.plan,['month'],'Pro is sold by the month')};await S.put('users',u.id,n,n.gym);return true},
+ /* one free week for each account: no payment details, full Pro, and it stops by itself. It waits until Pro can be bought. */
+ async freeWeek(u){if(!u)fail('join','insight');const c=await conf(),n={...await user(u.id)};if(n.week)fail('input','You’ve already had your free week');if(u.plus)fail('input','You’re on Pro already');if(!opt.preview&&!(c.pro&&selling(c)))fail('input','The free week opens when Pro goes on sale');const t=now();await S.put('users',u.id,{...n,plus:'week',plusUntil:t+PRO.free*DAY,week:t},n.gym);return true},
  async endPro(u){if(!u)fail('join','insight');const n={...await user(u.id)};delete n.plus;delete n.plusUntil;await S.put('users',u.id,n,n.gym);return true},
  /* ---- payments: the amount always comes from here, never from the browser ---- */
  async payStart(u,a){need(u,'shop');const c=await conf(),kind=one(a.kind,['pro','order','ad'],'Unknown payment');if(!selling(c))fail('input','We can’t take payments yet');let amount,label,ref=String(a.ref||''),plan='';
@@ -395,8 +397,10 @@ function Core(S,opt={}){
   if(p.kind=='pro'){const from=Math.max(now(),u.plusUntil||0);await S.put('users',u.id,{...u,plus:p.plan,plusUntil:from+30*DAY},u.gym);await note(u.id,'Your payment arrived. Pro is on.','insight')}
   else if(p.kind=='order'){const o=await S.get('orders',p.ref);if(o)await S.put('orders',o.id,{...o,paid:now(),status:o.status=='Requested'?'Confirmed':o.status},o.uid);await note(u.id,'Your payment arrived. We’ll tell you when your order is sent.','bag')}
   else{const x=await S.get('ads',p.ref);if(x)await S.put('ads',x.id,{...x,paid:true});await note(u.id,'Your payment arrived. Your ad is running.','advertise')}return n};
+ /* three days before Pro or the free week stops, once for each end date */
+ const ending=async i=>{const u=await user(i),t=now();if(!u?.plus||!u.plusUntil||u.plusUntil<t||u.plusUntil>t+3*DAY||u.endTold==u.plusUntil)return false;const c=await conf(),day=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',timeZone:'Asia/Kolkata'}).format(u.plusUntil);await S.put('users',i,{...u,endTold:u.plusUntil},u.gym);await note(i,`Your ${u.plus=='week'?'free week':'month'} of Pro ends on ${day}. It stops by itself and nothing is charged.${c.pro&&selling(c)?` To keep it, add a month for ₹${prices(c).month}.`:''}`,'pro');return true};
  const OPEN=new Set(['site','videos','issues','pay','pays','me','member','learn','feed','thread','board','challenges','gyms','gym','training','places','foodlog','diary','body','routines','partners','myPartner','coaches','coach','shop','product','orders','ad','adEvent','news','subscribe','confirmSub','unsubscribe','support','supportSend','supportGuest']);
- return{async call(uid,name,args={}){if(!Object.hasOwn(A,name)||name=='createUser')fail('input','Unknown action');const u=uid?await user(uid):null;if(u?.plusUntil&&u.plusUntil<now()){delete u.plus;delete u.plusUntil}if(u?.suspended&&!OPEN.has(name))fail('denied','This account is suspended');return A[name](u,args||{})},createUser:a=>A.createUser(null,a),settle,flag};
+ return{async call(uid,name,args={}){if(!Object.hasOwn(A,name)||name=='createUser')fail('input','Unknown action');const u=uid?await user(uid):null;if(u?.plusUntil&&u.plusUntil<now()){delete u.plus;delete u.plusUntil}if(u?.suspended&&!OPEN.has(name))fail('denied','This account is suspended');return A[name](u,args||{})},createUser:a=>A.createUser(null,a),settle,flag,ending};
 }
 const ADS={feed:{n:'Community feed',cpm:120},gyms:{n:'Gym finder',cpm:180},food:{n:'Food pages',cpm:120},shop:{n:'Shop',cpm:150},news:{n:'News and newsletter',cpm:150}};
 const dist=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
