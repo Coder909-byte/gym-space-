@@ -2,6 +2,9 @@ name = "gym-community"
 main = "../dist/worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
+# Run next to the database, which is in Osaka: each page then waits for one long trip and not several.
+[placement]
+region = "aws:ap-northeast-3"
 [build]
 command = "node ../build.mjs"
 [assets]
@@ -14,5 +17,9 @@ database_name = "gym"
 database_id = "32effc38-a4cf-49c4-9b0e-208057d541bf"
 [ai]
 binding = "AI"
-[triggers]
-crons = ["*/5 * * * *"]
+[[durable_objects.bindings]]
+name = "CLOCK"
+class_name = "Clock"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Clock"]

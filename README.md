@@ -12,7 +12,7 @@
 4. The first team account comes from a one-time link: put the SHA-256 of a random key in `resets` with the email `*owner*`, join on the site, then open `/#owner-<key>`.
 
 ## Runs by itself
-- Every five minutes the server sends training reminders that are due, then the Sunday email in batches.
+- A small timer (`Clock`, a Durable Object) wakes every five minutes. It sends training reminders that are due, then the Sunday email in batches.
 - Phone notifications need no account. The server makes its own signing key on first use and keeps it in the database.
 - Workers AI checks new public posts and gym reviews for adverts, threats and private details, and guesses a dish's calories. It only raises a report or fills in an estimate. The free allowance is 10,000 units a day; one check uses about one.
 - The rep counter (`public/cam.js`) runs on the phone. Nothing is sent.
