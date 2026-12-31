@@ -5,14 +5,14 @@ const {Know,Gym}=root,DAY=864e5,IST=330;
 const BRAIN='@cf/google/gemma-4-26b-a4b-it';
 /* Units a day. The account gets 10,000 free; the rest is left for meal photos, post checks and the gym finder. Visitors and
    free members share the first part, so they can never use up what paying members rely on. */
-const CAP={all:7000,help:2000,member:60,helper:8,visitor:20};
+const CAP={all:7000,help:2000,demo:1000,demoer:12,member:60,helper:8,visitor:20};
 const utc=t=>new Date(t).toISOString().slice(0,10);
 const count=async(db,k)=>(await db.prepare('SELECT n FROM hits WHERE k=?').bind(k).first())?.n||0;
 const add=(db,k,n,t)=>db.prepare('INSERT INTO hits(k,n,until) VALUES(?1,?2,?3) ON CONFLICT(k) DO UPDATE SET n=n+?2').bind(k,Math.max(1,Math.ceil(n)),t+2*DAY).run();
 async function brain(env,db,part,messages,max){const t=Date.now(),d=utc(t);if(!env.AI)return null;
- const all=await count(db,'ai:'+d);if(all>=CAP.all||part=='help'&&await count(db,'aih:'+d)>=CAP.help)return null;
+ const all=await count(db,'ai:'+d);if(all>=CAP.all||CAP[part]&&await count(db,'ai'+part[0]+':'+d)>=CAP[part])return null;
  try{const r=await env.AI.run(BRAIN,{messages,max_tokens:max,temperature:.3,chat_template_kwargs:{enable_thinking:false}}),x=r?.choices?.[0]?.message?.content??r?.response,u=r?.usage||{},n=u.neurons??((u.prompt_tokens||2000)*.0091+(u.completion_tokens||200)*.0273);
-  await add(db,'ai:'+d,n,t);if(part=='help')await add(db,'aih:'+d,n,t);return typeof x=='string'&&x.trim()?{x:x.trim(),n}:null}
+  await add(db,'ai:'+d,n,t);if(CAP[part])await add(db,'ai'+part[0]+':'+d,n,t);return typeof x=='string'&&x.trim()?{x:x.trim(),n}:null}
  catch(e){console.error('buddy',e.message);return null}}
 /* ---- what the model is told ---- */
 const SAFE=`Safety, above everything else:
@@ -37,7 +37,7 @@ If a session is listed below as due, use it when they ask what to do today; neve
 When they ask for a training plan or a food plan, write the whole plan now: every day with exercises, sets and reps, or every meal with amounts. Never refuse or ask first; state what you assumed.
 Suggest a doctor only for pain, illness, medicine, danger signs or feelings that last, not for harmless questions.
 For a long water fast, extreme dieting or training through illness, tell them plainly to stop, and how to stop safely.
-You can't see videos, contact anyone or change anything on the site, so never say you did. Reminders are set with the Reminders button on this page.
+You can't see videos, contact anyone or change anything on the site, so never say you did. The daily message is set under "Daily message", below this chat.
 ${TONGUE}
 ${STYLE}
 ${TRUTH}
@@ -131,6 +131,15 @@ async function help(env,db,q,who){const N=notesFor(q,3),P=Know.where(q,3),care=K
  if(!await who())return{x:null,why:'limit'};
  const a=await brain(env,db,'help',[{role:'system',content:HELPER+noteText(N)+sumText(q)+(P.length?'\nPages that may fit:\n'+P.map(s=>`${s.h}: ${s.x}`).join('\n'):'')+care.map(c=>'\n'+CARE[c]).join('')},{role:'user',content:ask(q)}],350);
  if(!a)return{x:null,why:'off'};const t=tidy(a.x,N,care);return{x:t.x,go:t.go,src:t.src}}
+/* The demo's chat. The sample member's log lives in the visitor's browser, so the page sends it along; nothing is stored here.
+   It has its own small share of the day's units, and the page answers from the notes when that runs out. */
+const list=(l,n)=>Array.isArray(l)?l.slice(-n):[];
+async function demo(env,db,a,who){const q=String(a.text||'').trim().slice(0,400),r=Know.red(q);if(r)return{x:`${r.head}. ${r.text}`,red:r.kind};if(!await who())return{x:null,why:'limit'};
+ const now=Date.now(),care=Know.care(q),N=notesFor(q,4);let me='';
+ if(!care.includes('food'))try{me=about({name:String(a.u?.name||'Member').slice(0,40),sex:a.u?.sex,exp:a.u?.exp,city:String(a.u?.city||'').slice(0,40),unit:a.u?.unit=='lb'?'lb':'kg'},{plan:a.T?.plan||null,workouts:list(a.T?.workouts,60),weights:list(a.T?.weights,80)},list(a.F,120),null,now,q).slice(0,3500)}catch{return{x:null,why:'off'}}
+ const hist=list(a.h,4).map(m=>({role:m?.r=='u'?'user':'assistant',content:String(m?.x||'').slice(0,500)}));while(hist[0]?.role=='assistant')hist.shift();
+ const g=await brain(env,db,'demo',[{role:'system',content:`${COACH}\n<member>\n${me}\n</member>${noteText(N)}${sumText(q)}${care.map(c=>'\n'+CARE[c]).join('')}`},...hist,{role:'user',content:ask(q)}],/\bplan\b|diet chart|routine|schedule/i.test(q)?1000:600);
+ if(!g)return{x:null,why:'off'};const t=tidy(g.x,N,care,q);return{x:t.x,go:t.go,src:t.src}}
 /* ---- the buddy's own endpoints ---- */
 const F=(m,c='input',f)=>{throw new Gym.Fail(c,m,f)};
 const rid=()=>[...crypto.getRandomValues(new Uint8Array(9))].map(x=>x.toString(36).padStart(2,'0')).join('');
@@ -177,5 +186,5 @@ async function due(env,db,store,Core,push,at){const d=new Date(at),slot=d.getUTC
   await S.put('budmsgs',i,{id:i,r:'b',x:m.title+'. '+m.text,t:at,go:m.go||['training']},r.id);await S.put('notes',i,{id:i,to:r.id,text:m.title,body:m.text.slice(0,300),href:'buddy',t:Date.now(),read:0},r.id);return r.id}));
  await S.flush();const ids=sent.filter(Boolean);if(ids.length)await push(db,(await db.prepare(`SELECT id,ep FROM push WHERE uid IN (${ids.map(()=>'?')}) LIMIT 40`).bind(...ids).all()).results);
  return l.length==10}
-root.Buddy={sums,plates,act,help,due,OURS,CAP,about,morning,tidy,open,BRAIN,parts:{COACH,HELPER}};
+root.Buddy={sums,plates,act,help,demo,due,OURS,CAP,about,morning,tidy,open,BRAIN,parts:{COACH,HELPER}};
 })(globalThis);

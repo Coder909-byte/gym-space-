@@ -343,7 +343,7 @@ exercises|Exercise guides|How to do each lift, mistakes and swaps, some with vid
 camera|Rep counter|Counts your reps and checks depth with your phone’s camera. The video stays on your phone|count reps camera form check video ai spotter
 start|Your first day|What to do on day one in a gym|first day beginner new start
 courses|Free courses|Short lessons on starting out, choosing a gym, food, the main lifts, fat loss and plateaus|course lesson learn study class sikhna
-buddy|Gym buddy|Your personal AI coach with your log, plan and reminders. Part of Pro|ai coach buddy personal assistant pro chat
+buddy|Gym buddy|Chat with an AI coach that knows your log and plan. Part of Pro|ai coach buddy personal assistant pro chat
 insight|Strength report|How your lifts compare and what to work on. Part of Pro|strength report analysis pro stats
 pro|Pro|What Pro includes and what it costs|pro price subscription pay premium paid cancel upgrade month
 news|News|Gym and strength news|news articles read
