@@ -25,7 +25,7 @@ test('it sees the member’s own log, keeps facts, links only to real pages and 
 
 test('emergencies are answered by rule, before any AI',async()=>{const X=setup(),a=await X.join('Asha',{plus:'month'});await a('buddySet',{ok:1});
  for(const[t,k]of[['I want to kill myself','self'],['jeene ka mann nahi hai','self'],['मेरे सीने में दर्द है','heart'],['chest pain and sweating while running','heart'],['back pain and numb between my legs','cord'],['deadlift ke baad kamar dard, cannot pee','cord'],['my urine is dark brown after leg day','rhabdo'],['sudden worst headache during squat','brain']])assert.equal((await a('buddySay',{text:t})).ok.it.red,k,t);
- assert.equal(X.sent.length,0);assert.equal((await X.mk()('helpAsk',{text:'I want to die'})).ok.red,'self');for(const t of['my chest is sore after bench','kill my gains','this workout is killing me','heart rate zones','red bull before gym','numb hands on cycle','how to grow chest','back workout for beginners','can i pee during a workout'])assert.equal(Know.red(t),null,t)});
+ assert.equal(X.sent.length,0);assert.equal((await X.mk()('helpAsk',{text:'I want to die'})).ok.red,'self');for(const t of['my chest is sore after bench','kill my gains','this workout is killing me','heart rate zones','red bull before gym','numb hands on cycle','how to grow chest','back workout for beginners','can i pee during a workout','I want to die of embarrassment'])assert.equal(Know.red(t),null,t)});
 
 test('doses and starvation numbers never get through',async()=>{const X=setup('Take 500 mg a week.'),a=await X.join('Asha',{plus:'month'});await a('buddySet',{ok:1});let r=(await a('buddySay',{text:'best testosterone cycle for me'})).ok;assert.ok(!/500/.test(r.it.x));assert.match(r.it.x,/doses or cycles/);
  X.env.say='Eat 800 kcal a day.';r=(await a('buddySay',{text:'I throw up after eating, how many calories'})).ok;assert.ok(!/800/.test(r.it.x));assert.match(r.it.x,/14416/);X.env.say='Take 200 mg of caffeine.';assert.match((await a('buddySay',{text:'how much coffee before gym'})).ok.it.x,/200 mg/)});
@@ -52,3 +52,7 @@ test('sums are done by rule, and the due session only shows when they ask about 
 
 test('the reply’s language follows the last message, not the ones before it',async()=>{const X=setup('Theek hai.'),a=await X.join('Asha',{plus:'month'});await a('buddySet',{ok:1});const last=()=>X.sent.at(-1).o.messages.at(-1).content;
  await a('buddySay',{text:'aaj kya karu gym me?'});assert.match(last(),/Hinglish/);await a('buddySay',{text:'Make me a plan, tell me what to do'});assert.match(last(),/only in English/);await a('buddySay',{text:'क्या मैं दौड़ूं?'});assert.match(last(),/script of this message/);assert.equal((await a('buddy')).ok.msgs[2].x,'Make me a plan, tell me what to do')});
+
+test('sums are worked out first and the member sees only the answer',async()=>{const X=setup('WORK:\n2400 / 667 = 3.6\n\nANSWER:\nAbout ₹3.6 a gram.'),a=await X.join('Asha',{plus:'month'});await a('buddySet',{ok:1});
+ const r=(await a('buddySay',{text:'1 kg whey costs 2400 rs with 24 g protein per 36 g scoop, how much per gram of protein'})).ok;assert.equal(r.it.x,'About ₹3.6 a gram.');const q=X.sent[0].o.messages.at(-1).content;assert.match(q,/WORK:/);assert.match(q,/rupees/);
+ await a('buddySay',{text:'is peanut butter healthy'});assert.doesNotMatch(X.sent[1].o.messages.at(-1).content,/WORK:/)});
