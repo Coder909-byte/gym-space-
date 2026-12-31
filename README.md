@@ -5,6 +5,11 @@
 - `build.mjs` makes `dist/`, the live site: it switches the mode to live and leaves all sample people, gyms and reviews out.
 - `test/` checks. `node --test test/core.test.mjs test/cam.test.mjs test/worker.test.mjs test/buddy.test.mjs`. `server.test.mjs` needs `wrangler dev --port 8799` running in `server/`.
 
+## First visit and demo
+- `public/first.js` draws what a visitor sees before joining: the bar loader, the dish search and the gym picker (all work without an account), the look inside the demo, and the list of everything on the site.
+- `/demo` is the same site with made-up people, run only in the visitor's browser (`demo.html` and `demo-data.js`, both made by `build.mjs`). It opens as Aarav, starts fresh each day and never touches the server or real members. The sample people stay out of `data.js` and the Worker.
+- The four phone pictures (`img/in-*.jpg`) are screenshots of the demo. Take them again if those pages change.
+
 ## Putting it online
 1. Create a D1 database, put its id in `server/wrangler.toml`, run `server/schema.sql` on it.
 2. `node server/seed.mjs` prints what a new site starts with: three sourced news stories and one challenge.
