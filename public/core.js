@@ -36,6 +36,10 @@ const LIFTS=['Squat','Bench press','Deadlift','Pull-up'];
 const MUSCLE={Chest:1,Back:1,Shoulders:1,Legs:1,Arms:1,Core:1};
 class Fail extends Error{constructor(code,msg,field){super(msg);this.code=code;this.field=field}}
 const fail=(c,m,f)=>{throw new Fail(c,m,f)};
+/* usernames: small letters, numbers and underscores, one owner each. Words that would pass for the site itself are kept back */
+const NOT=new Set('admin administrator moderator mod team staff support help helper owner official system root security billing payment payments refund refunds legal privacy terms rules news newsletter gym gyms gymcommunity gymbuddy buddy coach coaches community anonymous former everyone all me you null undefined'.split(' '));
+const badHandle=h=>!h?'Pick a username':h.length<3?'Use at least 3 characters':h.length>20?'Keep it to 20 characters':!/^[a-z0-9_]+$/.test(h)?'Use only letters, numbers and underscores':!/^[a-z]/.test(h)?'Start with a letter':NOT.has(h)?'That one is kept for the site. Try another.':'';
+const cleanHandle=h=>String(h??'').trim().replace(/^@/,'').toLowerCase();
 const txt=(v,max,name,min=1)=>{v=String(v??'').trim();if(v.length<min)fail('input',name,'');if(v.length>max)fail('input',`Keep it under ${max} characters`);return v};
 const num=(v,lo,hi,msg)=>{v=+v;if(!Number.isFinite(v)||v<lo||v>hi)fail('input',msg);return v};
 const one=(v,list,msg)=>list.includes(v)?v:fail('input',msg);
@@ -97,7 +101,7 @@ function Core(S,opt={}){
  const town=(v,m='Choose your city')=>txt(v,40,m).replace(/\s+/g,' ').replace(/(^|[\s-])\p{Ll}/gu,x=>x.toUpperCase());
  const team=(u,m='Only the team can do this')=>{if(!isAdmin(u))fail('denied',m)};
  const spot=a=>a&&Number.isFinite(+a.lat)&&Number.isFinite(+a.lng)&&Math.abs(a.lat)<=90&&Math.abs(a.lng)<=180?{lat:+(+a.lat).toFixed(4),lng:+(+a.lng).toFixed(4)}:{};
- const pub=u=>u&&{id:u.id,name:u.name,city:u.city,gym:u.gym,roles:u.roles||[],exp:u.exp,sample:u.sample};
+ const pub=u=>u&&{id:u.id,name:u.name,handle:u.handle||'',city:u.city,gym:u.gym,roles:u.roles||[],exp:u.exp,sample:u.sample};
  const isAdmin=u=>!!u?.roles?.includes('admin');
  const note=async(to,text,href)=>{const i=id();await S.put('notes',i,{id:i,to,text,href,t:now(),read:0},to)};
  const toTeam=async(text,href)=>{for(const i of(await S.get('conf','team'))?.ids||[])if((await user(i))?.roles?.includes('admin'))await note(i,text,href)};
@@ -128,26 +132,35 @@ function Core(S,opt={}){
  /* reviews carry a random public id, so an anonymous reviewer can't be traced from the page */
  const byRid=async i=>(await S.all('reviews')).find(r=>r.rid==i)||null;
 
+ /* a username is written with add, which refuses a second owner even when two people press the button at once */
+ const claim=async(h,uid)=>{const why=badHandle(h);if(why)fail('input',why,'handle');const o=await S.get('handles',h);if(o&&o.uid!=uid)fail('input','That username is taken. Try another.','handle');return!o};
  const A={
  /* ---- accounts ---- */
  async me(u){return u?{...u,unread:(await S.all('notes',u.id)).filter(n=>!n.read).length,cart:(await S.get('carts',u.id))?.items||[]}:null},
+ /* is this username free, and if not, or if only a name is given, which one is */
+ async handle(u,a={}){const h=cleanHandle(a.h),why=h?badHandle(h):'',own=h&&!why?await S.get('handles',h):null;if(h&&!why&&(!own||own.uid==u?.id))return{h,ok:true};
+  let b=String(a.name||h||'').slice(0,60).normalize('NFKD').toLowerCase().replace(/[^a-z0-9_]+/g,'').replace(/^[^a-z]+/,'').slice(0,15);if(b.length<3||NOT.has(b))b=(b+'lifts').slice(0,15);let t='';for(let i=0;i<8&&!t;i++){const x=i?b+(i<3?i+1:Math.floor(100+now()%9e3+i*37)):b;if(!await S.get('handles',x))t=x}
+  return{h,ok:false,why:why||(h?'That username is taken':''),free:t}},
+ async setHandle(u,a={}){need(u,'community');const h=cleanHandle(a.handle);if(h==u.handle)return h;const add=await claim(h,u.id);if(u.handle&&now()-(u.handleAt||0)<30*DAY)fail('input','You can change your username once in 30 days','handle');
+  const n={...await user(u.id),handle:h,handleAt:now()};if(add)await S.add('handles',h,{h,uid:u.id},u.id);await S.put('users',u.id,n,n.gym);return h},
  async createUser(_,a){const name=txt(a.name,40,'Tell us what to call you'),email=String(a.email||'').trim().toLowerCase();
   if(!/^\S+@\S+\.\S+$/.test(email))fail('input','Enter an email like name@example.com','email');if(!a.adult)fail('input','You need to be 18 or older to join','adult');
   if(await S.get('emails',email))fail('input','That email already has an account. Log in instead.','email');
-  const u={id:id(),name,email,city:a.city?town(a.city):'',gym:a.gym||'',sex:one(a.sex||'',['','Women','Men'],'Choose a board'),exp:one(a.exp||'new',['new','mid','old'],'Choose your experience'),roles:[],show:{lifts:true,workouts:true,weight:false},unit:'kg',motivate:true,blocked:[],joined:now()};
-  await S.put('users',u.id,u,u.gym);await S.put('emails',email,{uid:u.id});return u},
+  const handle=cleanHandle(a.handle),add=handle&&await claim(handle,'');
+  const u={id:id(),name,...(handle?{handle}:{}),email,city:a.city?town(a.city):'',gym:a.gym||'',sex:one(a.sex||'',['','Women','Men'],'Choose a board'),exp:one(a.exp||'new',['new','mid','old'],'Choose your experience'),roles:[],show:{lifts:true,workouts:true,weight:false},unit:'kg',motivate:true,blocked:[],joined:now()};
+  await S.put('users',u.id,u,u.gym);await S.put('emails',email,{uid:u.id});if(add)await S.add('handles',handle,{h:handle,uid:u.id},u.id);return u},
  async saveProfile(u,a){need(u,'community');const n={...u};delete n.unread;delete n.cart;
   if('name'in a)n.name=txt(a.name,40,'Your name can’t be empty');if('city'in a)n.city=town(a.city);if('goal'in a)n.goal=one(a.goal,Object.keys(NOTE),'Choose a goal');if('sex'in a)n.sex=one(a.sex,['','Women','Men'],'Choose a board');if('exp'in a)n.exp=one(a.exp,['new','mid','old'],'Choose your experience');
   if('unit'in a)n.unit=one(a.unit,['kg','lb'],'Choose kg or lb');if('motivate'in a)n.motivate=!!a.motivate;if('about'in a)n.about=txt(a.about,200,'',0);if(a.show)n.show={...u.show,...Object.fromEntries(Object.entries(a.show).filter(([k])=>['lifts','workouts','weight'].includes(k)).map(([k,v])=>[k,!!v]))};
   if('gym'in a){if(a.gym){const g=await gymAt(a.gym);if(!g)fail('input','Pick a gym from the list');await keep(g)}n.gym=a.gym}
   await S.put('users',u.id,n,n.gym);return n},
- async member(u,{id:i}){const m=await user(i);if(!m)fail('gone','That member has left');const mine=u&&u.id==i,sh=m.show||{};const lifts=(mine||sh.lifts)?(await S.all('lifts')).filter(l=>l.uid==i&&l.status!='removed'):null;
+ async member(u,{id:i,handle:h}){if(h)i=(await S.get('handles',cleanHandle(h)))?.uid;const m=await user(i);if(!m)fail('gone','That member has left');const mine=u&&u.id==i,sh=m.show||{};const lifts=(mine||sh.lifts)?(await S.all('lifts')).filter(l=>l.uid==i&&l.status!='removed'):null;
   return{...pub(m),helped:m.helped||0,about:m.about||'',done:(await S.get('learn',i))?.full||[],lifts,workouts:(mine||sh.workouts)?(await S.all('workouts',i)).sort((a,b)=>b.t-a.t).slice(0,10):null,weight:(mine||sh.weight)?(await S.all('weights',i)).sort((a,b)=>b.t-a.t)[0]?.kg??null:null,posts:(await S.all('posts')).filter(p=>p.by==i).length,blocked:blockedBy(u).has(i)}},
  async block(u,{id:i}){need(u,'community');if(i==u.id)fail('input','You can’t block yourself');const b=blockedBy(u);b.has(i)?b.delete(i):b.add(i);const n={...await user(u.id),blocked:[...b]};await S.put('users',u.id,n,n.gym);return b.has(i)},
  async exportData(u){need(u,'community');const o={profile:await user(u.id)};for(const c of['workouts','weights','foodlog','food','orders','pays','supmsgs','budmsgs'])o[c]=await S.all(c,u.id);o.interest=await A.myInterest(u);o.lastVisit=(await S.get('active',u.id))?.d;for(const[c,f]of[['posts','by'],['comments','by'],['gposts','by'],['gmem','uid'],['reviews','uid'],['lifts','uid']])o[c]=(await S.all(c)).filter(x=>x[f]==u.id);o.plan=await S.get('plans',u.id);o.courses=await S.get('learn',u.id);o.buddy=await S.get('budset',u.id);for(const c of['foodset','sizes','routines'])o[c]=await S.get(c,u.id);return o},
  async deleteAccount(u){need(u,'community');for(const c of['workouts','weights','foodlog','food','orders','notes','supmsgs','budmsgs'])for(const d of await S.all(c,u.id))await S.del(c,d.id);
   for(const[c,f]of[['posts','by'],['comments','by'],['reviews','uid'],['lifts','uid'],['likes','uid'],['cvotes','uid'],['gmem','uid'],['gposts','by'],['joins','uid'],['links','from'],['links','to'],['ads','by'],['interest','by']])for(const d of await S.all(c))if(d[f]==u.id)await S.del(c,d.id);
-  for(const c of['foodset','sizes','routines','learn','budset','plans','partners','coaches','carts'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('active',u.id);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
+  for(const c of['foodset','sizes','routines','learn','budset','plans','partners','coaches','carts'])await S.del(c,u.id);for(const m of await S.all('messages'))if(m.from==u.id||m.to==u.id)await S.del('messages',m.id);for(const f of await S.all('fixes'))if(f.by==u.id&&f.photo&&f.status=='open')await S.del('fixes',f.id);await S.del('support',u.id);await S.del('active',u.id);for(const h of[...(await S.all('handles',u.id)).map(x=>x.h),u.handle].filter(Boolean))await S.del('handles',h);await S.del('emails',u.email);await S.del('subs',u.email);await S.del('users',u.id);return true},
  /* free courses: which lessons somebody has finished. A finished course shows on their profile. */
  async learn(u){return u?(await S.get('learn',u.id))?.done||{}:{}},
  async lesson(u,{c,n}){need(u,'community');if(!Object.hasOwn(LESSONS,c))fail('gone','That course isn’t here any more');n=num(n,0,LESSONS[c]-1,'That lesson isn’t here any more');const o=await S.get('learn',u.id)||{id:u.id,done:{},full:[]},l=[...new Set([...(o.done[c]||[]),n])],full=l.length>=LESSONS[c]&&!o.full.includes(c);await S.put('learn',u.id,{...o,done:{...o.done,[c]:l},full:full?[...o.full,c]:o.full});return{done:l,full}},
@@ -405,7 +418,7 @@ function Core(S,opt={}){
   if(p.kind=='pro'){const from=Math.max(now(),u.plusUntil||0);await S.put('users',u.id,{...u,plus:p.plan,plusUntil:from+30*DAY},u.gym);await note(u.id,'Your payment arrived. Pro is on.','insight')}return n};
  /* three days before Pro or the free week stops, once for each end date */
  const ending=async i=>{const u=await user(i),t=now();if(!u?.plus||!u.plusUntil||u.plusUntil<t||u.plusUntil>t+3*DAY||u.endTold==u.plusUntil)return false;const c=await conf(),day=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',timeZone:'Asia/Kolkata'}).format(u.plusUntil);await S.put('users',i,{...u,endTold:u.plusUntil},u.gym);await note(i,`Your ${u.plus=='week'?'free week':'month'} of Pro ends on ${day}. It stops by itself and nothing is charged.${c.pro&&selling(c)?` To keep it, add a month for ₹${prices(c).month}.`:''}`,'pro');return true};
- const OPEN=new Set(['site','pulse','videos','issues','pay','pays','me','member','learn','feed','thread','board','challenges','gyms','gym','training','places','foodlog','diary','body','routines','partners','myPartner','coaches','coach','shop','product','orders','ad','adEvent','news','subscribe','confirmSub','unsubscribe','support','supportSend','supportGuest']);
+ const OPEN=new Set(['handle','setHandle','site','pulse','videos','issues','pay','pays','me','member','learn','feed','thread','board','challenges','gyms','gym','training','places','foodlog','diary','body','routines','partners','myPartner','coaches','coach','shop','product','orders','ad','adEvent','news','subscribe','confirmSub','unsubscribe','support','supportSend','supportGuest']);
  return{async call(uid,name,args={}){if(!Object.hasOwn(A,name)||name=='createUser')fail('input','Unknown action');const u=uid?await user(uid):null;if(u?.plusUntil&&u.plusUntil<now()){delete u.plus;delete u.plusUntil}if(u?.suspended&&!OPEN.has(name))fail('denied','This account is suspended');return A[name](u,args||{})},createUser:a=>A.createUser(null,a),settle,flag,ending};
 }
 /* what shops, coaches, gyms and brands will pay, before GST. Nobody pays before `at` members visited in the last 30 days, and nothing here switches itself on. */
@@ -432,6 +445,6 @@ const pickGyms=(G,w)=>{const r={fit:[],ask:[],over:0};for(const g of[...G].sort(
 const COMMON=new Set('gym gyms gymnasium fitness fit club centre center the and of a health studio unisex point zone world house india ladies gents women men training trainer body bodybuilding building crossfit cross wellness academy hub'.split(' '));
 const words=s=>[...new Set(String(s??'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f'’`.]/g,'').split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean))];
 const sameGym=(a,b,place='')=>{const p=new Set(words(place)),A=words(a),B=words(b),k=l=>l.filter(x=>!COMMON.has(x)&&!p.has(x)),x=k(A),y=k(B);if(!x.length||!y.length)return A.filter(w=>!p.has(w)).sort().join()==B.filter(w=>!p.has(w)).sort().join();const n=x.filter(w=>y.includes(w)).length;return n>0&&n>=Math.max(x.length,y.length)/2};
-const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
+const Mem=(load,save)=>{const D=load||{},c=n=>D[n]??={};const cl=x=>x==null?null:JSON.parse(JSON.stringify(x));const s={D,async get(n,i){return cl(c(n)[i]?.j)},async put(n,i,j,k=''){c(n)[i]={j:cl(j),k:String(k??'')};save?.()},async add(n,i,j,k){if(c(n)[i])throw Error('UNIQUE docs');return s.put(n,i,j,k)},async del(n,i){delete c(n)[i];save?.()},async all(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).map(x=>cl(x.j))},async recent(n,m){return Object.values(c(n)).slice(-m).reverse().map(x=>cl(x.j))},async count(n,k){return Object.values(c(n)).filter(x=>k===undefined||x.k===String(k)).length}};return s};
 root.Gym={LESSONS,COURSE,weekNo,timed,repsOf,onPlan,plateau,mealItems,bite,sumFood,mealAt,MEALN,SIZES,DAYS,LINES,VIDS,screen,Core,Mem,Fail,ACCESS,PRO,TOPICS,PROGS,monday,ADS,FEES,RATE,LIFTS,e1rm,wclass,dist,safe,cheapest,want,pickGyms,sameGym,trueCost,listed,LISTED,DAY};
 })(globalThis);

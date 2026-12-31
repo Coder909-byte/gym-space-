@@ -32,6 +32,10 @@
 - Support: `#support` is a private chat for members and a form for everyone else. Messages land on the team desk; an admin gets phone and inbox notices after opening the desk once.
 - Pro is sold by the month only: `PRO` in `core.js` holds ₹149 and the 7 free days, and a price saved on the team desk wins over it. `freeWeek` gives each account one free week, only while Pro is on sale. `ending` writes to the member three days before Pro or the free week stops; the clock calls it once an hour.
 
+## Usernames
+
+Every member has one (`users.handle`, owners in the `handles` collection). `handle` says if one is free, `setHandle` changes it once in 30 days; old ones stay with the member and keep working as links (`#u-name`). `S.add` is a plain insert, so two people can't get the same one. Members without one are asked for it before any other page (`namePage` in `app.js`).
+
 ## Helper, gym buddy and courses
 - `public/know.js` holds the notes both AIs answer from, with the source on most health notes (notes with no source hold common practice), plus the emergency rules that answer without AI. Add or correct a note there; the AI follows it.
 - `#help` is the free helper. `#buddy` is the Pro coach (`ACCESS.buddy`): it reads the member's own plan, log, weight and food. Team accounts can use it without Pro. The page is a chat for everybody: visitors and members without Pro see an example and the one step that opens it. In the demo it chats about the sample log through `demoSay`, which stores nothing and has its own share (`CAP.demo` units a day, `CAP.demoer` questions a person); without the AI the page answers from the plan and the notes. Both are in `server/buddy.js`; the limits are in `CAP` there.

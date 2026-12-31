@@ -93,3 +93,7 @@ test('a daily limit is explained, not a crash',async()=>{const X=setup(),v=X.mk(
 test('active members: one row each, 30 days, gone with the account, a total for the team only',async()=>{const X=setup(),b=await team(X),a=await join(X,'Asha');await a('me');await a('me');await a('site');assert.equal((await b('admin')).ok.active,2);
  const row=X.doc('active',a.id);assert.deepEqual(Object.keys(row),['id','d']);X.env.DB.d.prepare("UPDATE docs SET j=json_set(j,'$.d',?) WHERE c='active' AND id=?").run(row.d-30,a.id);assert.equal((await b('admin')).ok.active,1);assert.equal((await a('admin')).s,403);
  await a('deleteAccount',{password:'a'.repeat(64)});assert.ok(!X.doc('active',a.id))});
+
+test('usernames over HTTP: two people asking at once can’t both have it, and a refused sign-up leaves nothing behind',async()=>{const X=setup(),go=(n,h)=>X.mk()('signup',{name:n,email:n+'@example.com',city:'Pune',adult:true,password:'a'.repeat(64),handle:h});
+ const l=await Promise.all(['a','b','c'].map(n=>go(n,'same_name')));assert.equal(l.filter(r=>r.ok).length,1);for(const r of l.filter(r=>!r.ok))assert.equal(r.field,'handle');const n=t=>X.env.DB.d.prepare(t).get().n;assert.equal(n('SELECT count(*) n FROM auth'),1);assert.equal(n("SELECT count(*) n FROM docs WHERE c IN('users','emails','handles')"),3);
+ const lost=['a','b','c'][l.findIndex(r=>!r.ok)];assert.ok((await go(lost,'other_name')).ok)});
