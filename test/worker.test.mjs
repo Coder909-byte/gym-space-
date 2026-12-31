@@ -89,3 +89,7 @@ test('photos live in their own store and go when the post goes',async()=>{const 
  let r=await get();assert.equal(r.headers.get('content-type'),'image/jpeg');assert.deepEqual([...new Uint8Array(await r.arrayBuffer())],[255,216,255,224,0,16]);assert.equal(X.q("SELECT count(*) n FROM docs WHERE c='photos'")[0].n,0);await a('removePost',{id:p.id});r=await get();assert.equal(r.status,404)});
 
 test('a daily limit is explained, not a crash',async()=>{const X=setup(),v=X.mk('4.4.4.4'),q=X.env.DB.batch;X.env.DB.batch=async()=>{throw Error("D1_ERROR: Your account has exceeded D1's free tier daily row read limit.")};const r=await v('feed');X.env.DB.batch=q;assert.equal(r.s,503);assert.equal(r.code,'full')});
+
+test('active members: one row each, 30 days, gone with the account, a total for the team only',async()=>{const X=setup(),b=await team(X),a=await join(X,'Asha');await a('me');await a('me');await a('site');assert.equal((await b('admin')).ok.active,2);
+ const row=X.doc('active',a.id);assert.deepEqual(Object.keys(row),['id','d']);X.env.DB.d.prepare("UPDATE docs SET j=json_set(j,'$.d',?) WHERE c='active' AND id=?").run(row.d-30,a.id);assert.equal((await b('admin')).ok.active,1);assert.equal((await a('admin')).s,403);
+ await a('deleteAccount',{password:'a'.repeat(64)});assert.ok(!X.doc('active',a.id))});

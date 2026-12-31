@@ -1,6 +1,6 @@
 # Gym community website
 
-- `public/` the site. Name, logo and contact email: `BRAND` at the top of `data.js`. What is locked: `ACCESS` at the top of `core.js` ('open', 'free' or 'plus'). Ad prices: `ADS`, Pro price: `PRO`, advice topics: `TOPICS`, group programs: `PROGS`, all in `core.js`. Colours for light and dark: the variables at the top of `style.css`.
+- `public/` the site. Name, logo and contact email: `BRAND` at the top of `data.js`. What is locked: `ACCESS` at the top of `core.js` ('open', 'free' or 'plus'). Ad prices: `ADS`, later fees for shops, coaches, gyms and brands: `FEES` (free until 1,000 active members; nothing switches itself on), Pro price: `PRO`, advice topics: `TOPICS`, group programs: `PROGS`, all in `core.js`. Colours for light and dark: the variables at the top of `style.css`.
 - `server/` the live version: a Cloudflare Worker with a D1 database. The same rules in `core.js` run in the browser preview and on the server.
 - `build.mjs` makes `dist/`, the live site: it switches the mode to live and leaves all sample people, gyms and reviews out.
 - `test/` checks. `node --test test/core.test.mjs test/cam.test.mjs test/worker.test.mjs test/buddy.test.mjs`. `server.test.mjs` needs `wrangler dev --port 8799` running in `server/`.
@@ -70,3 +70,7 @@ Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangle
 
 ## Other people's work
 Photos are from Unsplash; credits are on the Photo credits page. They show models and brand marks, not members or partners. Maps: Leaflet (BSD) with OpenStreetMap pictures. Its public tile service may be withdrawn from busy commercial sites, so change `TILES` in `app.js` to a paid provider when traffic grows. Pose model: MediaPipe (Apache 2.0). UPI codes: qrcode-generator (MIT). Exercise videos are YouTube embeds by other creators.
+
+## Fees and active members
+
+Shops, coaches, gyms and brands pay nothing until 1,000 members have visited in the last 30 days. The team desk shows that total; it comes from one row per member (`docs`, `c='active'`) holding the last day they visited. Give everyone a month's notice, then collect fees by hand. Site payments (`payStart`) take money for Pro only: buyers pay sellers and coaches directly, because collecting money for others can bring GST duties. Ask an accountant before changing that. Shops and brands register interest on `#sell` and `#advertise`; only the team can place an ad.
