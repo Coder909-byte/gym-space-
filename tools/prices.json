@@ -236,5 +236,103 @@
   "u": "https://www.myfitnessclub.in/memberships",
   "d": "2026-12-30",
   "x": "An offer price, so ask if it’s still running."
+ },
+ "okohkab9c4933df10": {
+  "p": [
+   [
+    3,
+    6999
+   ],
+   [
+    6,
+    9999
+   ],
+   [
+    12,
+    14999
+   ]
+  ],
+  "u": "https://www.elitefitness.co.in/",
+  "d": "2026-12-31",
+  "x": "For one person. Couples pay less each."
+ },
+ "olnxsqidd1ed540f9": {
+  "p": [
+   [
+    12,
+    8000
+   ]
+  ],
+  "u": "https://nsgfitnessbadlapur.netlify.app/",
+  "d": "2026-12-31",
+  "x": "A New Year offer until 31 January 2027."
+ },
+ "ovcfsndff5d90f491": {
+  "p": [
+   [
+    1,
+    3000
+   ],
+   [
+    3,
+    9000
+   ],
+   [
+    6,
+    15000
+   ],
+   [
+    12,
+    24000
+   ]
+  ],
+  "u": "https://zoifitness.in/plans-pricing",
+  "d": "2026-12-31",
+  "x": "A launch price for the first 100 members. The usual price is higher."
+ },
+ "ooepftx53a2d91c7f": {
+  "p": [
+   [
+    3,
+    3999
+   ],
+   [
+    6,
+    6999
+   ],
+   [
+    12,
+    9999
+   ]
+  ],
+  "u": "https://www.dare2bfit.in/membership",
+  "d": "2026-12-31",
+  "x": "Registration is ₹299 more, paid once."
+ },
+ "osulabtc24caf746c": {
+  "p": [
+   [
+    1,
+    1499
+   ],
+   [
+    2,
+    2599
+   ],
+   [
+    3,
+    3099
+   ],
+   [
+    6,
+    5399
+   ],
+   [
+    12,
+    6899
+   ]
+  ],
+  "u": "https://www.musclerehabfitness.com/plans.html",
+  "d": "2026-12-31"
  }
 }
