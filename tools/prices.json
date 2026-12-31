@@ -424,5 +424,61 @@
   ],
   "u": "https://tarunfitnessarena.com/Plan",
   "d": "2026-12-31"
+ },
+ "oaypfnlca45fea198": {
+  "p": [
+   [
+    1,
+    1500
+   ],
+   [
+    3,
+    3600
+   ],
+   [
+    6,
+    6000
+   ],
+   [
+    12,
+    10000
+   ]
+  ],
+  "u": "https://alphagym.in/",
+  "d": "2026-12-31",
+  "x": "The site also shows ₹3,300, ₹5,000 and ₹7,500 for 3, 6 and 12 months. Ask which applies."
+ },
+ "ofqhllkdf264b123c": {
+  "p": [
+   [
+    1,
+    600
+   ],
+   [
+    3,
+    3000
+   ],
+   [
+    6,
+    5000
+   ],
+   [
+    12,
+    8000
+   ]
+  ],
+  "u": "https://shivsofts.com/friends_fitness_gym/webapp/memberships.php?branch_id=UzN4eE9JUEUzaUltOERvTTJKVVNGUT09",
+  "d": "2026-12-31",
+  "x": "With the treadmill a month is ₹900. Monthly plans add ₹2,000 for registration."
+ },
+ "oyhwhnl9999552e57": {
+  "p": [
+   [
+    12,
+    26000
+   ]
+  ],
+  "u": "https://anydayfitness.in/",
+  "d": "2026-12-31"
  }
 }
