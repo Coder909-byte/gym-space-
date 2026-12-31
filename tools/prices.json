@@ -334,5 +334,95 @@
   ],
   "u": "https://www.musclerehabfitness.com/plans.html",
   "d": "2026-12-31"
+ },
+ "oqytuvkf78ebdd984": {
+  "p": [
+   [
+    1,
+    2500
+   ],
+   [
+    3,
+    5999
+   ],
+   [
+    6,
+    7999
+   ],
+   [
+    12,
+    9999
+   ]
+  ],
+  "u": "https://www.risingfitness.net/plans-pricing",
+  "d": "2026-12-31"
+ },
+ "ookgegn14ae903c06": {
+  "p": [
+   [
+    1,
+    3000
+   ],
+   [
+    3,
+    7000
+   ],
+   [
+    6,
+    10000
+   ],
+   [
+    12,
+    12000
+   ]
+  ],
+  "u": "https://xovagym.vercel.app/",
+  "d": "2026-12-31",
+  "x": "Registration is ₹600 more. Taxes are extra."
+ },
+ "opsxurv902b33f39e": {
+  "p": [
+   [
+    1,
+    1500
+   ],
+   [
+    3,
+    3500
+   ],
+   [
+    6,
+    6000
+   ],
+   [
+    12,
+    9000
+   ]
+  ],
+  "u": "https://dangalgym.xyz/",
+  "d": "2026-12-31",
+  "x": "The gym also runs short offers."
+ },
+ "opsxurv88d8e78fd6": {
+  "p": [
+   [
+    1,
+    2999
+   ],
+   [
+    3,
+    6999
+   ],
+   [
+    6,
+    9999
+   ],
+   [
+    12,
+    16999
+   ]
+  ],
+  "u": "https://tarunfitnessarena.com/Plan",
+  "d": "2026-12-31"
  }
 }
