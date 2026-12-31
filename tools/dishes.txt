@@ -382,7 +382,7 @@ Chicken shawarma|roll wrap|roll|240|n|mai 55,cht 95,oil 8,may 20,cab 15
 Falafel wrap||wrap|230|v|mai 50,cha 28,oil 16,ses 8,let 20,tom 20
 Hummus||2 tablespoons|40|v|cha 9,ses 5,oil 4
 Burrito, chicken||burrito|320|n|mai 55,ric 25,chb 80,raj 16,ched 20,oil 8,tom 25
-Burrito bowl, veg|rajma rice|bowl|350|v|ric 45,raj 35,crn 30,tom 35,avo 35,ched 15,oil 5
+Burrito bowl, veg|mexican rajma rice|bowl|350|v|ric 45,raj 35,crn 30,tom 35,avo 35,ched 15,oil 5
 Tacos, chicken|mexican|taco|100|n|cmf 18,chb 40,ched 8,oil 3,tom 12
 Nachos with cheese||plate|150|v|nac 65,ched 35,tom 20
 Quesadilla, cheese||piece|140|v|mai 50,ched 45,oil 6,cap 15

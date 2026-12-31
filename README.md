@@ -6,7 +6,9 @@
 - `test/` checks. `node --test test/core.test.mjs test/cam.test.mjs test/worker.test.mjs test/buddy.test.mjs`. `server.test.mjs` needs `wrangler dev --port 8799` running in `server/`.
 
 ## First visit and demo
-- `public/first.js` draws what a visitor sees before joining: the bar loader, the dish search and the gym picker (all work without an account), the look inside the demo, and the list of everything on the site.
+- `public/first.js` draws what a visitor can try before joining: the dish search, the bar loader and the gym picker (all work without an account), and the look inside the demo.
+- `public/quick.js` holds the four quick jobs, the "What do you need?" panel, the Help button on every page, and `MAP`, the one list of features that the More page, the footer and the first page share. Add a new page there.
+- The look: Marcellus capitals for headings, Hanken Grotesk for text, one thin outline button, black and white gym photos (food and members' photos keep colour).
 - `/demo` is the same site with made-up people, run only in the visitor's browser (`demo.html` and `demo-data.js`, both made by `build.mjs`). It opens as Aarav, starts fresh each day and never touches the server or real members. The sample people stay out of `data.js` and the Worker.
 - The four phone pictures (`img/in-*.jpg`) are screenshots of the demo. Take them again if those pages change.
 

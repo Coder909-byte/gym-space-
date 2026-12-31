@@ -14,7 +14,7 @@ const redBox=k=>{const[h,t,s]=Know.HELP[k],x=Know.SRC[s];return`<div class="say 
 /* ---- the free helper ---- finds pages and notes on the visitor's own device, then asks the AI if today's share isn't used up */
 let H=null;
 const EG=['Where do I add my gym’s price?','How much protein do I need?','Ghutne me dard hai, squat karu?','Can I train with a cold?','Why am I not losing weight?'];
-P.help=async()=>{await know();const h=H;return['Ask the helper',head('Ask the helper','It finds the right page, and answers questions about training and food. Free for everyone.')+sec(`<div class="two wide"><div class="v l"><div class="v">${form('helper',`${area('text','What do you want to find or know?',h?.q||'',2,400)}<div><button class="go">Ask</button></div>`)}<div class="row" style="gap:8px">${EG.map(x=>b(esc(x),'helperEg',x,'small')).join('')}</div></div>
+P.help=async()=>{await know();const h=H;return['Ask the helper',head('Ask the helper','It finds the right page, and answers questions about training and food. Free for everyone.')+sec(`<div class="two wide"><div class="v l"><div class="v">${form('helper',`${area('text','What do you want to find or know?',h?.q||'',2,400)}<div><button class="go">Ask</button></div>`)}<div class="row" style="gap:0 26px">${EG.map(x=>b(esc(x),'helperEg',x,'x')).join('')}</div></div>
 <div id="ha" tabindex="-1" aria-live="polite" class="v l">${h?helpOut(h):''}</div></div>
 <aside class="v"><h2 class="h3">What this is</h2><p>Answers start from ${plural(Know.KB.filter(k=>!k.ex&&!k.id.startsWith('site-')).length,'note')} we wrote about training, food, injuries and gym life. Health notes link to their source. ${site().ai?'An AI writes the reply, so it can be wrong.':''}</p><p>It isn’t a doctor. For strong pain, chest pain or fainting, get medical help.</p><p>For questions about you and your training, there’s the <a href="#buddy">gym buddy</a>. For a problem with the site, <a href="#support">write to support</a>.</p></aside></div>`)]};
 const helpOut=h=>{if(h.red)return redBox(h.red);const a=h.a,n=h.notes[0],pg=(a?.go||[]).concat(h.pages.map(s=>s.h)).filter((x,i,l)=>l.indexOf(x)==i).slice(0,3);
@@ -25,7 +25,7 @@ ${(a?.x||n)&&h.notes.length>1?`<div class="v t"><h2 class="h3">Read more</h2>${h
 const runHelp=async text=>{text=text.trim();if(!text)throw new Fail('input','Write your question first','text');await know();const red=Know.red(text),N=Know.find(text,4),pg=Know.where(text,3),top=pg[0]?.score||0,h=H={q:text,red:red?.kind,notes:N.filter(k=>k.score>2.5&&k.score>=N[0].score*.45),pages:pg.filter(s=>s.score>2.4&&s.score>=top*.5),a:null,wait:!red&&LIVE&&site().ai};
 const show=()=>{const e=$('ha');if(e&&H==h)e.innerHTML=helpOut(h)};if(location.hash!='#help')nav('help');else{show();const e=$('ha');e?.focus({preventScroll:true});e?.scrollIntoView({block:'nearest'})}
 if(h.wait){h.a=await q('helpAsk',{text}).catch(e=>({x:null,why:'off'}));h.wait=false;if(h.a.red)h.red=h.a.red;show()}};
-FORM.helper=a=>runHelp(a.text);ACT.helperEg=v=>{const t=$('i-text');if(t)t.value=v;return runHelp(v)};
+X.know=know;X.runHelp=runHelp;FORM.helper=a=>runHelp(a.text);ACT.helperEg=v=>{const t=$('i-text');if(t)t.value=v;return runHelp(v)};
 
 /* ---- the gym buddy ---- */
 let B=null,busy=false;
