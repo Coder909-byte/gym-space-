@@ -1,8 +1,12 @@
+# The first address. It keeps the photos (Pics) and the timer (Clock), so do not delete it.
+# The address people use is the second Worker, in gravmont.toml: same code, same database.
 name = "gym-community"
 main = "../dist/worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
 # Run next to the database, which is in Osaka: each page then waits for one long trip and not several.
+[vars]
+SITE_URL = "https://gravmont.jivesh-nazar.workers.dev"
 [placement]
 region = "aws:ap-northeast-3"
 [build]

@@ -135,18 +135,20 @@ dialog.qd{width:min(720px,calc(100% - 24px))}@media(max-width:760px){dialog.qd{w
 .f1s{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(14px,2.4vw,36px)}.f1s a{text-decoration:none;display:grid;gap:6px}.f1s img{width:100%;height:auto;border:1px solid var(--line);margin-bottom:14px}.f1s p{color:var(--mut);font-size:15px}.f1s a:hover h3{text-decoration:underline}
 @media(max-width:900px){.f1s{display:flex;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scroll-padding-inline:var(--pad)}.f1s li{flex:0 0 min(64vw,270px);scroll-snap-align:start}}
 .f1f a{font-weight:500;font-size:17px;display:block}.f1f>li{padding-block:14px}.soft .f1f>li{border-color:var(--edge)}
-.brand .mk{width:30px;height:30px;flex:none}
+.brand .mk{width:auto;height:38px;flex:none}.wm{display:block;height:15px;width:auto}.fb{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:clamp(24px,5vw,72px);align-items:end}.fb img{width:100%;height:auto;display:block}.fb .t{justify-items:start}@media(max-width:640px){.fb{grid-template-columns:1fr}.fb img{max-width:240px}}
 #demo a{color:#fff;font-weight:600;padding-block:8px}
 /* the way in to the gym buddy: in the main menu on a wide screen, a button in the top bar on a phone. To make room on a phone, light and dark move to More and an empty bag is hidden. */
 .btn.bud{display:none}#nav a{white-space:nowrap}
 @media(max-width:1160px){.btn.bud{display:inline-flex}}
 @media(max-width:480px){#top .in{gap:10px}.tools.mem{gap:2px}.tools.mem .th,.tools.mem:not(.full) .bg{display:none}.tools .btn.bud{padding-inline:14px;margin-inline-end:4px}#top .in:has(.full .bud) .brand b{display:none}}
-@media(max-width:480px){#top .in:has(.bud){gap:6px}#top .in:has(.bud) .brand{font-size:12.5px;letter-spacing:.11em;gap:9px}#top .in:has(.bud) .brand .mk{width:26px}.tools.mem .ic{width:42px}.tools .btn.bud{padding-inline:12px!important;letter-spacing:.07em}}
+@media(max-width:480px){#top .in:has(.bud){gap:6px}#top .in:has(.bud) .brand{font-size:12.5px;letter-spacing:.11em;gap:9px}.tools.mem .ic{width:42px}.tools .btn.bud{padding-inline:12px!important;letter-spacing:.07em}}
 @media(max-width:374px){#top .in:has(.bud) .brand b{display:none}}
 @media(max-width:1440px) and (min-width:1161px){#top .in{gap:14px}.tools{gap:0}.brand{letter-spacing:.14em;font-size:15px}#nav a{letter-spacing:.09em}}
 @media(max-width:480px){#top .brand{font-size:13.5px;letter-spacing:.11em;gap:9px}#top .in{gap:8px}#top .in:has(.bud) .brand{font-size:12.5px}}
-@media(max-width:374px){#top .brand{letter-spacing:.05em}#top .mk{display:none}}
+@media(max-width:374px){#top .brand{letter-spacing:.05em}}
 
 /* the gym buddy's page is a chat: it fills the screen, with the message box always in view */
 .bdy{max-width:900px;display:grid;gap:12px;align-content:start;padding-block:clamp(16px,2.4vw,30px) 26px}.bdy h1{font-size:clamp(20px,2vw,26px)}.bdy>.row:first-child{gap:4px 20px}.bdy .chat{height:max(230px,calc(100dvh - 430px));gap:14px}.bdy #chips{gap:4px 24px}.bdy textarea{min-height:52px;resize:none;field-sizing:content;max-height:30dvh}.bdy .gate{gap:16px 28px;padding-top:6px}.bdy2{max-width:900px;padding-block:26px clamp(56px,7vw,100px)}.bdy2>.h3+.dots{margin-top:14px}.bdy .ask button{min-height:52px}
 .at{position:relative;display:block}.at i{position:absolute;inset-inline-start:15px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut)}.at input{padding-inline-start:34px;width:100%}.hd{color:var(--mut);font-weight:400;overflow-wrap:anywhere}
+
+@media(max-width:480px){#top .wm{height:12.5px}#top .brand .mk{height:34px}}@media(max-width:374px){#top .wm{height:10px}}@media(max-width:1440px) and (min-width:1161px){#top .wm{height:13px}}

@@ -1,5 +1,5 @@
 /* Brand: put the name and logo here. Everything on the site reads them from this one place. */
-const BRAND={name:'',logo:'',contact:''}; /* contact: the email address people can write to */
+const BRAND={name:'Gravmont',contact:''}; /* contact: the email address people can write to */
 /* Words used for the features that are visible but locked. */
 const NEED={women:'Women’s hours',day:'Day pass',trainer:'Trainer included',ac:'Air conditioned',park:'Parking',rack:'Squat rack',plat:'Deadlift platform'};
 /* name|muscles|part|equipment|cues|mistakes|swaps|why */

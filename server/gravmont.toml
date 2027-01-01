@@ -1,0 +1,30 @@
+# https://gravmont.jivesh-nazar.workers.dev : the main address. Deploy wrangler.toml first, then this one.
+name = "gravmont"
+main = "../dist/worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+# Run next to the database, which is in Osaka: each page then waits for one long trip and not several.
+[vars]
+SITE_URL = "https://gravmont.jivesh-nazar.workers.dev"
+[placement]
+region = "aws:ap-northeast-3"
+[build]
+command = "node ../build.mjs"
+[assets]
+directory = "../dist/public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/photo/*", "/app.webmanifest"]
+[[d1_databases]]
+binding = "DB"
+database_name = "gym"
+database_id = "32effc38-a4cf-49c4-9b0e-208057d541bf"
+[ai]
+binding = "AI"
+[[durable_objects.bindings]]
+name = "CLOCK"
+class_name = "Clock"
+script_name = "gym-community"
+[[durable_objects.bindings]]
+name = "PICS"
+class_name = "Pics"
+script_name = "gym-community"

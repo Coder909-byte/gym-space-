@@ -1,4 +1,4 @@
-# Gym community website
+# Gravmont website
 
 - `public/` the site. Name, logo and contact email: `BRAND` at the top of `data.js`. What is locked: `ACCESS` at the top of `core.js` ('open', 'free' or 'plus'). Ad prices: `ADS`, later fees for shops, coaches, gyms and brands: `FEES` (free until 1,000 active members; nothing switches itself on), Pro price: `PRO`, advice topics: `TOPICS`, group programs: `PROGS`, all in `core.js`. Colours for light and dark: the variables at the top of `style.css`.
 - `server/` the live version: a Cloudflare Worker with a D1 database. The same rules in `core.js` run in the browser preview and on the server.
@@ -15,7 +15,9 @@
 ## Putting it online
 1. Create a D1 database, put its id in `server/wrangler.toml`, run `server/schema.sql` on it.
 2. `node server/seed.mjs` prints what a new site starts with: three sourced news stories and one challenge.
-3. `wrangler deploy` from `server/`. It runs the build first.
+3. `wrangler deploy` from `server/`, then `wrangler deploy -c gravmont.toml`. It runs the build first.
+
+   There are two Workers with the same code, database and photos. `gravmont` is the address people use. `gym-community` is the first address: old links still open, visitors move on to the new address, and it holds the photos and the timer, so don’t delete it. Deploy both every time.
 4. The first team account comes from a one-time link: put the SHA-256 of a random key in `resets` with the email `*owner*`, join on the site, then open `/#owner-<key>`.
 
 ## Runs by itself
@@ -46,7 +48,7 @@ Every member has one (`users.handle`, owners in the `handles` collection). `hand
 - `public/courses.js` holds the six free courses. `test/buddy.test.mjs` checks all of this.
 
 ## Waiting for an account
-Set these on the Worker as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.
+Set these on both Workers (`gravmont` and `gym-community`) as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.
 - Emails (password links, sign-up confirmation, Sunday email): `RESEND_KEY` and `MAIL_FROM`. Optional: `MAIL_DAILY`, the provider's daily limit (100 if left out), and `SITE_URL`.
 - Card payments: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`. The webhook address is `/api/razorpay`, event `order.paid`.
 - UPI payments need no key: enter a UPI ID on the team desk. The team matches each reference number with the bank.

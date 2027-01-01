@@ -37,7 +37,7 @@ const MUSCLE={Chest:1,Back:1,Shoulders:1,Legs:1,Arms:1,Core:1};
 class Fail extends Error{constructor(code,msg,field){super(msg);this.code=code;this.field=field}}
 const fail=(c,m,f)=>{throw new Fail(c,m,f)};
 /* usernames: small letters, numbers and underscores, one owner each. Words that would pass for the site itself are kept back */
-const NOT=new Set('admin administrator moderator mod team staff support help helper owner official system root security billing payment payments refund refunds legal privacy terms rules news newsletter gym gyms gymcommunity gymbuddy buddy coach coaches community anonymous former everyone all me you null undefined'.split(' '));
+const NOT=new Set('gravmont admin administrator moderator mod team staff support help helper owner official system root security billing payment payments refund refunds legal privacy terms rules news newsletter gym gyms gymcommunity gymbuddy buddy coach coaches community anonymous former everyone all me you null undefined'.split(' '));
 const badHandle=h=>!h?'Pick a username':h.length<3?'Use at least 3 characters':h.length>20?'Keep it to 20 characters':!/^[a-z0-9_]+$/.test(h)?'Use only letters, numbers and underscores':!/^[a-z]/.test(h)?'Start with a letter':NOT.has(h)?'That one is kept for the site. Try another.':'';
 const cleanHandle=h=>String(h??'').trim().replace(/^@/,'').toLowerCase();
 const txt=(v,max,name,min=1)=>{v=String(v??'').trim();if(v.length<min)fail('input',name,'');if(v.length>max)fail('input',`Keep it under ${max} characters`);return v};
