@@ -3,9 +3,10 @@ name = "gravmont"
 main = "../dist/worker.js"
 compatibility_date = "2026-10-01"
 workers_dev = true
-# Run next to the database, which is in Osaka: each page then waits for one long trip and not several.
+# Links in emails open this address.
 [vars]
 SITE_URL = "https://gravmont.jivesh-nazar.workers.dev"
+# Run next to the database, which is in Osaka: each page then waits for one long trip and not several.
 [placement]
 region = "aws:ap-northeast-3"
 [build]
