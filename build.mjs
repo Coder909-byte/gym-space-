@@ -2,7 +2,7 @@
 import{cpSync,rmSync,readFileSync,writeFileSync,mkdirSync}from'node:fs';
 const D=new URL('./dist/',import.meta.url),P=new URL('./public/',import.meta.url),rd=f=>readFileSync(new URL(f,P),'utf8'),wr=(f,s)=>writeFileSync(new URL('public/'+f,D),s);
 /* Change this when the site gets its own address: link previews need the full one. */
-const SITE='https://gravmont.jivesh-nazar.workers.dev';
+const SITE='https://gravmont.pages.dev';
 rmSync(D,{recursive:true,force:true});mkdirSync(D);cpSync(P,new URL('public/',D),{recursive:true});
 let h=rd('index.html').replace('name="gym-mode" content="preview"','name="gym-mode" content="live"').replace(/<meta name="claude:search"[^>]*>\n?/,`<meta name="description" content="Count calories, log your lifts and weight, find a gym in your budget and ask people who train. Free to join, made for India.">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Gravmont">\n<meta property="og:title" content="Gravmont: everything gym, one place">\n<meta property="og:description" content="Count calories, log your lifts and weight, find a gym in your budget and ask people who train. Free to join.">\n<meta property="og:url" content="${SITE}/">\n<meta property="og:image" content="${SITE}/img/share.jpg?27">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="Gravmont, a marble figure holding up a mountain. Everything gym, one place.">\n<meta name="twitter:card" content="summary_large_image">\n<link rel="manifest" href="app.webmanifest">\n<link rel="apple-touch-icon" href="icon-apple.png">\n`);
 if(!h.includes('content="live"')||h.includes('claude:'))throw Error('index.html changed, fix build.mjs');wr('index.html',h);
@@ -27,6 +27,8 @@ wr('_headers',`/*
 /food.json
   Cache-Control: public, max-age=3600
 `);
+/* On Cloudflare Pages only these paths run the server code; everything else is a plain file. */
+wr('_routes.json',JSON.stringify({version:1,include:['/api/*','/photo/*','/app.webmanifest'],exclude:[]}));
 /* The gym buddy knows the same exercises and plans as the pages. */
 const sv=f=>readFileSync(new URL('./server/'+f,import.meta.url),'utf8'),GD=`globalThis.GymData=(()=>{${d}\nreturn{EX,SPLIT,EXTRA,DB}})();Know.addEx(GymData.EX);`;
 /* one file for the server, the same code wrangler would bundle */

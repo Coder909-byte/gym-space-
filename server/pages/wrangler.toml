@@ -1,0 +1,22 @@
+# https://gravmont.pages.dev : the main address. Same code, database and photos as the Worker in ../wrangler.toml.
+name = "gravmont"
+pages_build_output_dir = "../../dist/public"
+compatibility_date = "2026-10-01"
+[placement]
+mode = "smart"
+[vars]
+SITE_URL = "https://gravmont.pages.dev"
+[[d1_databases]]
+binding = "DB"
+database_name = "gym"
+database_id = "32effc38-a4cf-49c4-9b0e-208057d541bf"
+[ai]
+binding = "AI"
+[[durable_objects.bindings]]
+name = "CLOCK"
+class_name = "Clock"
+script_name = "gym-community"
+[[durable_objects.bindings]]
+name = "PICS"
+class_name = "Pics"
+script_name = "gym-community"
