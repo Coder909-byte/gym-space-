@@ -16,9 +16,9 @@
 1. Create a D1 database, put its id in `server/wrangler.toml`, run `server/schema.sql` on it.
 2. `node server/seed.mjs` prints what a new site starts with: three sourced news stories and one challenge.
 3. `wrangler deploy` from `server/`. It runs the build first. This Worker holds the photos and the timer, so don’t delete it.
-4. `cp dist/worker.js dist/public/_worker.js`, then `wrangler pages deploy` from `server/pages/`. This is the main address, https://gravmont.pages.dev . Remove `_worker.js` again before the next Worker deploy.
+4. `cp server/pages/_worker.js dist/public/`, then `wrangler pages deploy` from `server/pages/`. This is the main address, https://gravmont.pages.dev . Remove `_worker.js` again before the next Worker deploy.
 
-   Both run the same code on the same database. Deploy both every time. Old links on the first address still open, and visitors move on to the main one.
+   The Pages project holds the files and passes the rest to the Worker. Deploy both every time. Old links on the first address still open, and visitors move on to the main one.
 5. The first team account comes from a one-time link: put the SHA-256 of a random key in `resets` with the email `*owner*`, join on the site, then open `/#owner-<key>`.
 
 ## Runs by itself
@@ -49,7 +49,7 @@ Every member has one (`users.handle`, owners in the `handles` collection). `hand
 - `public/courses.js` holds the six free courses. `test/buddy.test.mjs` checks all of this.
 
 ## Waiting for an account
-Set these on both the `gym-community` Worker and the `gravmont` Pages project as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.
+Set these on the `gym-community` Worker as secrets, in the Cloudflare dashboard or with `wrangler secret put`. Never put them in the code.
 - Emails (password links, sign-up confirmation, Sunday email): `RESEND_KEY` and `MAIL_FROM`. Optional: `MAIL_DAILY`, the provider's daily limit (100 if left out), and `SITE_URL`.
 - Card payments: `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`. The webhook address is `/api/razorpay`, event `order.paid`.
 - UPI payments need no key: enter a UPI ID on the team desk. The team matches each reference number with the bank.
