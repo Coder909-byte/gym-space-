@@ -480,5 +480,135 @@
   ],
   "u": "https://anydayfitness.in/",
   "d": "2026-12-31"
+ },
+ "oixmymba48a619f4a": {
+  "p": [
+   [
+    1,
+    1500
+   ],
+   [
+    3,
+    3999
+   ],
+   [
+    12,
+    10999
+   ]
+  ],
+  "u": "https://www.desigym.in/",
+  "d": "2027-01-01"
+ },
+ "oixmymb662606dc44": {
+  "p": [
+   [
+    1,
+    1200
+   ],
+   [
+    3,
+    3600
+   ],
+   [
+    6,
+    6000
+   ],
+   [
+    12,
+    9999
+   ]
+  ],
+  "u": "https://app.geteasysoftware.com/bb_fitness/webapp/packages.php?branch_id=UzN4eE9JUEUzaUltOERvTTJKVVNGUT09",
+  "d": "2027-01-01",
+  "x": "The gym also runs short offers."
+ },
+ "okwamfc716e3a17c9": {
+  "p": [
+   [
+    3,
+    6999
+   ],
+   [
+    6,
+    9999
+   ],
+   [
+    12,
+    16999
+   ]
+  ],
+  "u": "https://beefit.in/pricing.html",
+  "d": "2027-01-01"
+ },
+ "okwamfc3b9f25447d": {
+  "p": [
+   [
+    1,
+    2500
+   ]
+  ],
+  "u": "https://krish-fitness.com/",
+  "d": "2027-01-01",
+  "x": "For one person. Couples pay less each."
+ },
+ "okwamfc0dbbbcddfb": {
+  "p": [
+   [
+    1,
+    2499
+   ],
+   [
+    3,
+    6499
+   ],
+   [
+    6,
+    8999
+   ],
+   [
+    12,
+    12999
+   ]
+  ],
+  "u": "https://ibfitness.in/memberships/",
+  "d": "2027-01-01",
+  "x": "The gym also runs short offers."
+ },
+ "oqtviunb728bc48c9": {
+  "p": [
+   [
+    1,
+    1800
+   ],
+   [
+    3,
+    4500
+   ],
+   [
+    6,
+    7000
+   ],
+   [
+    12,
+    10000
+   ]
+  ],
+  "u": "https://emperorfitness.vercel.app/",
+  "d": "2027-01-01"
+ },
+ "ovhcatf03ab00f3c3": {
+  "p": [
+   [
+    6,
+    9320
+   ],
+   [
+    12,
+    16440
+   ]
+  ],
+  "u": "https://xtremefitness.co.in/pricing-plans/",
+  "d": "2027-01-01",
+  "x": "Taxes are extra."
  }
 }
