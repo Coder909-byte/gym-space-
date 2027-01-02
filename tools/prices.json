@@ -610,5 +610,77 @@
   "u": "https://xtremefitness.co.in/pricing-plans/",
   "d": "2027-01-01",
   "x": "Taxes are extra."
+ },
+ "okcefzc37852bee63": {
+  "p": [
+   [
+    1,
+    749
+   ],
+   [
+    3,
+    1999
+   ],
+   [
+    6,
+    3599
+   ],
+   [
+    12,
+    5999
+   ]
+  ],
+  "u": "https://365gym.netlify.app/plans",
+  "d": "2027-01-02",
+  "x": "The monthly plan adds ₹1,000 for registration."
+ },
+ "okcefzc0d42e4e995": {
+  "p": [
+   [
+    1,
+    1600
+   ],
+   [
+    2,
+    2700
+   ],
+   [
+    3,
+    3800
+   ],
+   [
+    6,
+    6600
+   ],
+   [
+    12,
+    11000
+   ]
+  ],
+  "u": "https://theretrofitness.in/membership-plans/",
+  "d": "2027-01-02",
+  "x": "Registration is ₹500 more, paid once."
+ },
+ "otwsdcr315c38a8f7": {
+  "p": [
+   [
+    1,
+    2000
+   ],
+   [
+    3,
+    5000
+   ],
+   [
+    6,
+    8000
+   ],
+   [
+    12,
+    13000
+   ]
+  ],
+  "u": "https://2025.shivsoftsindia.in/thrive_fitness/webapp/packages.php?branch_id=UzN4eE9JUEUzaUltOERvTTJKVVNGUT09",
+  "d": "2027-01-02"
  }
 }
